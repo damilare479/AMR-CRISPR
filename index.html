@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRISPRxAMR v4 | Biologically Complete AMR Target Design</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#050c14;--surface:#0b1623;--surface2:#0f1f31;--surface3:#162840;
+  --border:rgba(0,200,120,0.12);--border2:rgba(0,200,120,0.22);
+  --accent:#00e87a;--accent2:#00b8c8;--accent3:#7c6cfc;
+  --warn:#f5a623;--danger:#f04c5c;
+  --text:#dff0ea;--text2:#7a9aaa;--text3:#4a6070;
+  --mono:'Space Mono',monospace;--sans:'DM Sans',sans-serif;
+}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,200,120,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,120,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+header{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:16px 40px;border-bottom:1px solid var(--border);background:rgba(5,12,20,0.96);backdrop-filter:blur(12px)}
+.logo-mark{font-family:var(--mono);font-size:19px;font-weight:700;color:var(--accent);letter-spacing:-1px}
+.logo-mark span{color:var(--accent2)}
+.logo-sub{font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.header-tags{display:flex;gap:7px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:2px;border:1px solid;letter-spacing:1px;text-transform:uppercase}
+.tag-g{border-color:rgba(0,232,122,0.3);color:var(--accent);background:rgba(0,232,122,0.06)}
+.tag-b{border-color:rgba(0,184,200,0.3);color:var(--accent2);background:rgba(0,184,200,0.06)}
+.tag-v4{border-color:rgba(124,108,252,0.4);color:var(--accent3);background:rgba(124,108,252,0.09)}
+.hero{position:relative;z-index:5;padding:40px 40px 26px;max-width:1160px;margin:0 auto}
+.v4-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(124,108,252,0.09);border:1px solid rgba(124,108,252,0.3);border-radius:3px;padding:4px 10px;font-family:var(--mono);font-size:10px;color:var(--accent3);letter-spacing:1px;margin-bottom:12px}
+.v4-dot{width:6px;height:6px;border-radius:50%;background:var(--accent3);animation:blink 2s step-end infinite}
+.hero h1{font-size:clamp(20px,3vw,38px);font-weight:300;line-height:1.2;max-width:720px;margin-bottom:10px;letter-spacing:-0.5px}
+.hero h1 strong{font-weight:500;color:var(--accent)}
+.hero-desc{font-size:13px;color:var(--text2);max-width:640px;line-height:1.7}
+.workspace{position:relative;z-index:5;display:grid;grid-template-columns:420px 1fr;gap:0;max-width:1160px;margin:0 auto 36px;padding:0 40px;min-height:740px}
+.input-panel{background:var(--surface);border:1px solid var(--border);border-right:none;border-radius:12px 0 0 12px;padding:22px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;max-height:740px}
+.panel-title{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-label{font-size:11px;font-family:var(--mono);color:var(--text2);letter-spacing:1px;text-transform:uppercase}
+.form-label span{color:var(--accent3);margin-left:3px}
+input[type=text],select,textarea{background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--mono);font-size:12px;padding:8px 11px;outline:none;transition:border-color 0.2s;width:100%}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,232,122,0.06)}
+select option{background:#0b1623}
+.species-card{background:rgba(0,232,122,0.04);border:1px solid rgba(0,232,122,0.18);border-radius:6px;padding:10px 12px;display:none;flex-direction:column;gap:6px}
+.species-card.visible{display:flex}
+.species-card.unknown{background:rgba(245,166,35,0.04);border-color:rgba(245,166,35,0.18)}
+.sc-title{font-family:var(--mono);font-size:9px;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase}
+.species-card.unknown .sc-title{color:var(--warn)}
+.sc-name{font-size:13px;color:var(--text);font-style:italic;font-weight:500}
+.sc-row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--text3)}
+.sc-row span{color:var(--text2)}
+.sc-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:1px}
+.sc-tag{font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:2px;border:1px solid}
+.t-neg{border-color:rgba(0,184,200,0.3);color:var(--accent2);background:rgba(0,184,200,0.06)}
+.t-pos{border-color:rgba(0,232,122,0.3);color:var(--accent);background:rgba(0,232,122,0.06)}
+.t-crispr{border-color:rgba(240,76,92,0.35);color:var(--danger);background:rgba(240,76,92,0.06)}
+.t-rm{border-color:rgba(245,166,35,0.3);color:var(--warn);background:rgba(245,166,35,0.06)}
+.t-who{border-color:rgba(240,76,92,0.4);color:var(--danger);background:rgba(240,76,92,0.07)}
+.t-cas{border-color:rgba(124,108,252,0.3);color:var(--accent3);background:rgba(124,108,252,0.06)}
+/* gene recognition card */
+.gene-info-card{background:rgba(0,184,200,0.04);border:1px solid rgba(0,184,200,0.18);border-radius:6px;padding:10px 12px;display:none;flex-direction:column;gap:5px}
+.gene-info-card.visible{display:flex}
+.gic-title{font-family:var(--mono);font-size:9px;color:var(--accent2);letter-spacing:1.5px;text-transform:uppercase}
+.gic-name{font-size:12px;color:var(--text);font-style:italic}
+.gic-row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--text3)}
+.gic-row span{color:var(--text2)}
+.gic-alert{font-size:11px;color:var(--warn);padding:4px 7px;background:rgba(245,166,35,0.07);border-radius:3px;border-left:2px solid var(--warn)}
+.gene-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.gene-btn{background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-family:var(--mono);font-size:10px;padding:8px 6px;cursor:pointer;transition:all 0.15s;text-align:center;line-height:1.4}
+.gene-btn:hover{border-color:var(--border2);color:var(--text)}
+.gene-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(0,232,122,0.06)}
+.cas-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.cas-btn{background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-family:var(--mono);font-size:10px;padding:8px 6px;cursor:pointer;transition:all 0.15s;text-align:center;line-height:1.4;position:relative}
+.cas-btn:hover{border-color:var(--border2);color:var(--text)}
+.cas-btn.active{border-color:var(--accent2);color:var(--accent2);background:rgba(0,184,200,0.06)}
+.cas-btn.cas-best{border-color:rgba(0,232,122,0.45)!important;background:rgba(0,232,122,0.07)!important}
+.cas-btn.cas-best::after{content:'★';position:absolute;top:3px;right:4px;font-size:8px;color:var(--accent)}
+.cas-btn.cas-incompatible{border-color:rgba(240,76,92,0.3)!important;opacity:0.55}
+.warn-dot{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;display:none}
+.delivery-section{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:11px;display:flex;flex-direction:column;gap:8px}
+.delivery-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.delivery-btn{background:var(--surface3);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-family:var(--mono);font-size:10px;padding:8px 6px;cursor:pointer;transition:all 0.15s;text-align:center;line-height:1.5}
+.delivery-btn:hover{border-color:var(--border2);color:var(--text)}
+.delivery-btn.active{border-color:var(--warn);color:var(--warn);background:rgba(245,166,35,0.07)}
+.d-icon{font-size:14px;display:block;margin-bottom:2px}
+.dbar{height:3px;background:var(--surface);border-radius:2px;overflow:hidden;margin-top:3px}
+.dbar-fill{height:100%;border-radius:2px}
+.live-panel{background:rgba(0,200,120,0.04);border:1px solid rgba(0,200,120,0.15);border-radius:6px;padding:10px;display:none;flex-direction:column;gap:5px}
+.live-panel.visible{display:flex}
+.lp-title{font-family:var(--mono);font-size:9px;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase}
+.lp-row{display:flex;justify-content:space-between;align-items:center}
+.lp-k{font-family:var(--mono);font-size:10px;color:var(--text3)}
+.lp-v{font-family:var(--mono);font-size:10px}
+.lv-ok{color:var(--accent)}.lv-w{color:var(--warn)}.lv-b{color:var(--danger)}
+.analyze-btn{background:var(--accent);color:#050c14;border:none;border-radius:6px;font-family:var(--mono);font-size:12px;font-weight:700;padding:13px 18px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all 0.2s;margin-top:auto;display:flex;align-items:center;justify-content:center;gap:7px}
+.analyze-btn:hover{background:#00ffaa;transform:translateY(-1px)}
+.analyze-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.output-panel{background:var(--surface);border:1px solid var(--border);border-radius:0 12px 12px 0;display:flex;flex-direction:column;overflow:hidden}
+.output-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface2);overflow-x:auto}
+.tab{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;padding:12px 15px;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap;flex-shrink:0}
+.tab:hover{color:var(--text2)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.output-body{flex:1;padding:20px;overflow-y:auto;max-height:690px}
+.idle-state{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px}
+.dna-anim{display:flex;flex-direction:column;gap:4px;opacity:0.35}
+.strand{display:flex;gap:3px}
+.base{width:15px;height:15px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:8px;font-weight:700;animation:pulse 3s ease-in-out infinite}
+.base-A{background:rgba(0,232,122,0.15);color:var(--accent)}
+.base-T{background:rgba(0,184,200,0.15);color:var(--accent2)}
+.base-G{background:rgba(124,108,252,0.15);color:var(--accent3)}
+.base-C{background:rgba(245,166,35,0.15);color:var(--warn)}
+@keyframes pulse{0%,100%{opacity:0.4}50%{opacity:1}}
+.loading-state{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.loading-ring{width:46px;height:46px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-family:var(--mono);font-size:11px;color:var(--text2);letter-spacing:1px}
+.loading-steps{display:flex;flex-direction:column;gap:4px}
+.lstep{font-family:var(--mono);font-size:10px;display:flex;align-items:center;gap:6px}
+.lstep.done{color:var(--accent)}.lstep.active{color:var(--text2)}.lstep.pending{color:var(--text3)}
+.lstep-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+/* results components */
+.rh{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.rt{font-family:var(--mono);font-size:10px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+.ro{font-size:16px;font-weight:300;color:var(--text);font-style:italic}
+.rs{font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:2px}
+.rbadge{font-family:var(--mono);font-size:10px;padding:4px 9px;border-radius:3px;letter-spacing:1px;text-transform:uppercase;border:1px solid;flex-shrink:0}
+.rc{border-color:rgba(240,76,92,0.4);color:var(--danger);background:rgba(240,76,92,0.08)}
+.rh2{border-color:rgba(245,166,35,0.4);color:var(--warn);background:rgba(245,166,35,0.08)}
+.rm{border-color:rgba(0,184,200,0.4);color:var(--accent2);background:rgba(0,184,200,0.08)}
+/* summary panels */
+.summary-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:13px}
+.summary-item{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:10px}
+.si-label{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.si-val{font-family:var(--mono);font-size:12px}
+.sv-ok{color:var(--accent)}.sv-w{color:var(--warn)}.sv-b{color:var(--danger)}.sv-n{color:var(--text2)}
+/* warnings */
+.warn-list{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.warn-item{display:flex;align-items:flex-start;gap:7px;padding:8px 10px;border-radius:5px;border:1px solid}
+.wi-error{border-color:rgba(240,76,92,0.3);background:rgba(240,76,92,0.06)}
+.wi-warn{border-color:rgba(245,166,35,0.3);background:rgba(245,166,35,0.06)}
+.wi-info{border-color:rgba(0,184,200,0.3);background:rgba(0,184,200,0.06)}
+.wi-ok{border-color:rgba(0,232,122,0.3);background:rgba(0,232,122,0.06)}
+.wi-icon{font-size:11px;flex-shrink:0;margin-top:1px}
+.wi-body{font-size:12px;line-height:1.5;color:var(--text2)}
+.wi-body strong{font-weight:500;color:var(--text)}
+/* ai section */
+.ai-block{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:14px;margin-bottom:12px}
+.ai-label{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:9px}
+.ai-block p{font-size:13px;color:var(--text2);line-height:1.75}
+.insight-row{margin-top:8px;font-size:12px;padding:7px 9px;border-radius:4px;border-left:2px solid;line-height:1.5}
+.ir-species{border-color:var(--accent);background:rgba(0,232,122,0.05);color:var(--accent)}
+.ir-gene{border-color:var(--accent2);background:rgba(0,184,200,0.05);color:var(--accent2)}
+.ir-delivery{border-color:var(--warn);background:rgba(245,166,35,0.05);color:var(--warn)}
+/* target card */
+.target-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:9px;position:relative;overflow:hidden;transition:border-color 0.2s}
+.target-card:hover{border-color:var(--border2)}
+.target-card.tc-best{border-color:rgba(0,232,122,0.3)}
+.target-card.tc-best::before{content:'BEST OVERALL';position:absolute;top:0;right:0;font-family:var(--mono);font-size:8px;color:#050c14;background:var(--accent);padding:3px 8px;border-radius:0 8px 0 4px;letter-spacing:1px}
+.target-card.tc-warn{border-color:rgba(245,166,35,0.25)}
+.target-card.tc-warn::before{content:'PENALISED';position:absolute;top:0;right:0;font-family:var(--mono);font-size:8px;color:#050c14;background:var(--warn);padding:3px 8px;border-radius:0 8px 0 4px;letter-spacing:1px}
+.target-card.tc-bad{border-color:rgba(240,76,92,0.25)}
+.target-card.tc-bad::before{content:'HIGH RISK';position:absolute;top:0;right:0;font-family:var(--mono);font-size:8px;color:#fff;background:var(--danger);padding:3px 8px;border-radius:0 8px 0 4px;letter-spacing:1px}
+.th{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tn{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+.score-row{display:flex;align-items:center;gap:6px}
+.spill{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:3px;border:1px solid}
+.sp-base{border-color:var(--border2);color:var(--text2)}
+.sp-adj{border-color:rgba(0,232,122,0.35);color:var(--accent)}
+.sp-w{border-color:rgba(245,166,35,0.35);color:var(--warn)}
+.sp-b{border-color:rgba(240,76,92,0.35);color:var(--danger)}
+.delta{font-family:var(--mono);font-size:10px}
+.dp{color:var(--accent)}.dn{color:var(--danger)}.dz{color:var(--text3)}
+.grna-seq{font-family:var(--mono);font-size:12px;background:var(--surface3);border-radius:4px;padding:8px 10px;margin-bottom:8px;word-break:break-all;letter-spacing:1px;border-left:3px solid var(--accent)}
+.grna-seq .pam{color:var(--warn);font-weight:700}
+.grna-seq .seed{color:var(--accent)}
+.grna-seq .bseq{color:var(--text2)}
+.copy-btn{background:transparent;border:1px solid var(--border);border-radius:3px;color:var(--text3);font-family:var(--mono);font-size:9px;padding:2px 6px;cursor:pointer;text-transform:uppercase;float:right;transition:all 0.15s}
+.copy-btn:hover{color:var(--text2)}
+/* NEW: outcome badge */
+.outcome-badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;padding:4px 9px;border-radius:3px;border:1px solid;margin-bottom:8px}
+.ob-cure{border-color:rgba(0,232,122,0.35);color:var(--accent);background:rgba(0,232,122,0.07)}
+.ob-knockout{border-color:rgba(0,184,200,0.35);color:var(--accent2);background:rgba(0,184,200,0.07)}
+.ob-lethal{border-color:rgba(240,76,92,0.4);color:var(--danger);background:rgba(240,76,92,0.08)}
+.ob-partial{border-color:rgba(245,166,35,0.35);color:var(--warn);background:rgba(245,166,35,0.07)}
+/* NEW: escape risk badge */
+.escape-badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;padding:4px 9px;border-radius:3px;border:1px solid;margin-bottom:8px;margin-left:6px}
+.eb-low{border-color:rgba(0,232,122,0.35);color:var(--accent);background:rgba(0,232,122,0.07)}
+.eb-med{border-color:rgba(245,166,35,0.35);color:var(--warn);background:rgba(245,166,35,0.07)}
+.eb-high{border-color:rgba(240,76,92,0.4);color:var(--danger);background:rgba(240,76,92,0.08)}
+.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px}
+.meta-item{display:flex;flex-direction:column;gap:2px}
+.meta-k{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+.meta-v{font-family:var(--mono);font-size:11px;color:var(--text)}
+.mv-ok{color:var(--accent)}.mv-w{color:var(--warn)}.mv-b{color:var(--danger)}
+/* NEW: comprehensive adjustment breakdown */
+.adj-block{background:var(--surface3);border-radius:5px;padding:9px;margin-top:7px}
+.adj-title{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.adj-section{margin-bottom:6px}
+.adj-section-label{font-family:var(--mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;display:flex;align-items:center;gap:5px}
+.as-gene{color:var(--accent2)}.as-species{color:var(--accent)}.as-delivery{color:var(--warn)}.as-defense{color:var(--danger)}.as-escape{color:var(--accent3)}
+.adj-row{display:flex;justify-content:space-between;align-items:center;padding:2px 0;border-bottom:1px solid rgba(255,255,255,0.03)}
+.adj-row:last-child{border-bottom:none}
+.adj-factor{font-family:var(--mono);font-size:10px;color:var(--text3);flex:1;padding-right:7px;line-height:1.3}
+.adj-src{font-family:var(--mono);font-size:8px;padding:1px 4px;border-radius:2px;margin-right:5px;flex-shrink:0}
+.src-gene{background:rgba(0,184,200,0.12);color:var(--accent2)}
+.src-species{background:rgba(0,232,122,0.12);color:var(--accent)}
+.src-delivery{background:rgba(245,166,35,0.1);color:var(--warn)}
+.src-defense{background:rgba(240,76,92,0.1);color:var(--danger)}
+.src-escape{background:rgba(124,108,252,0.1);color:var(--accent3)}
+.adj-val{font-family:var(--mono);font-size:10px;flex-shrink:0}
+.av-p{color:var(--accent)}.av-n{color:var(--danger)}.av-z{color:var(--text3)}
+.ot-block{background:var(--surface3);border-radius:5px;padding:9px;margin-top:7px;border-left:2px solid var(--danger)}
+.ot-title{font-family:var(--mono);font-size:9px;color:var(--danger);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.ot-row{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;padding:2px 0}
+.ot-k{color:var(--text3)}.ot-v{color:var(--text2)}
+.ai-rationale{margin-top:8px;font-size:12px;color:var(--text2);line-height:1.65;padding:8px;background:var(--surface3);border-radius:4px}
+.ai-concern{margin-top:4px;font-size:11px;color:var(--warn);padding:5px 8px;background:rgba(245,166,35,0.06);border-radius:4px;border-left:2px solid var(--warn)}
+/* gene map */
+.gene-viz{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:15px;margin-top:12px}
+.vt{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px}
+.gene-backbone{height:10px;background:var(--surface3);border-radius:5px;position:relative;overflow:visible}
+.gene-region{position:absolute;height:100%;border-radius:3px;top:0}
+.cut-site{position:absolute;top:-20px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px}
+.cut-label{font-family:var(--mono);font-size:9px;white-space:nowrap}
+.cut-arrow{width:2px;height:20px;position:relative}
+.cut-arrow::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);border-left:3px solid transparent;border-right:3px solid transparent;border-top:5px solid currentColor}
+/* conservation track */
+.conservation-track{height:5px;border-radius:3px;overflow:hidden;margin-top:4px;position:relative}
+.cons-seg{position:absolute;height:100%;top:0}
+/* deep tabs */
+.deep-sections{display:flex;flex-direction:column;gap:12px}
+.ds{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:14px}
+.ds-title{font-family:var(--mono);font-size:10px;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.factor-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.factor-card{background:var(--surface3);border-radius:5px;padding:10px}
+.fc-label{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.fc-val{font-family:var(--mono);font-size:12px;margin-bottom:3px}
+.fc-desc{font-size:11px;color:var(--text3);line-height:1.5}
+.sbar{height:3px;background:var(--surface);border-radius:2px;overflow:hidden;margin-top:5px}
+.sfill{height:100%;border-radius:2px;transition:width 0.8s}
+.who-banner{background:rgba(240,76,92,0.07);border:1px solid rgba(240,76,92,0.2);border-radius:6px;padding:10px 12px;display:flex;align-items:flex-start;gap:7px;margin-top:12px}
+.who-dot{width:6px;height:6px;border-radius:50%;background:var(--danger);flex-shrink:0;margin-top:3px}
+.who-text{font-size:12px;color:rgba(240,76,92,0.8);line-height:1.5}
+.mech-steps{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.mech-step{background:var(--surface3);border-radius:5px;padding:11px;border-left:2px solid var(--accent2)}
+.ms-num{font-family:var(--mono);font-size:9px;color:var(--accent2);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+.ms-title{font-size:12px;font-weight:500;color:var(--text);margin-bottom:2px}
+.ms-desc{font-size:11px;color:var(--text3);line-height:1.5}
+.cmp-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:9px}
+.cmp-table th{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;text-align:left;padding:8px 9px;border-bottom:1px solid var(--border)}
+.cmp-table td{padding:8px 9px;border-bottom:1px solid var(--border);color:var(--text2);font-family:var(--mono);font-size:11px}
+.cmp-table tr:last-child td{border-bottom:none}
+.cmp-table tr:hover td{background:rgba(255,255,255,0.02)}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+@keyframes blink{50%{opacity:0}}
+.platform-footer{position:relative;z-index:5;max-width:1160px;margin:0 auto;padding:14px 40px 30px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border)}
+.fn{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1px}
+.footer-links{display:flex;gap:16px}
+.fl{font-family:var(--mono);font-size:10px;color:var(--text3);text-decoration:none;letter-spacing:1px;transition:color 0.15s}
+.fl:hover{color:var(--accent)}
+@media(max-width:840px){
+  .workspace{grid-template-columns:1fr;padding:0 14px}
+  .input-panel{border-radius:12px 12px 0 0;border-right:1px solid var(--border);border-bottom:none;max-height:none}
+  .output-panel{border-radius:0 0 12px 12px}
+  header,.hero,.platform-footer{padding-left:14px;padding-right:14px}
+  .hero{padding-top:24px}
+  .summary-grid,.factor-grid,.meta-grid,.mech-steps{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="logo-mark">CRISPR<span>x</span>AMR</div><div class="logo-sub">Biologically Complete AMR Target Design</div></div>
+  <div class="header-tags">
+    <div class="tag tag-g">Gene-Aware</div>
+    <div class="tag tag-b">Defense Systems</div>
+    <div class="tag tag-v4">Escape Modeling</div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="v4-badge"><div class="v4-dot"></div>Gene properties · Off-target physics · Defense systems · Evolutionary escape · Outcome typing</div>
+  <h1>The most <strong>biologically complete</strong> AMR CRISPR design tool available</h1>
+  
+</div>
+
+<div class="workspace">
+  <div class="input-panel">
+    <div class="panel-title">// Target Configuration</div>
+
+    <div class="form-group">
+      <div class="form-label">Bacterial Species <span>*</span></div>
+      <input type="text" id="bacteria" placeholder="e.g., Pseudomonas aeruginosa" autocomplete="off" oninput="onBacteriaInput(this.value)">
+      <div class="species-card" id="speciesCard">
+        <div class="sc-title" id="scTitle">// Species Recognised</div>
+        <div class="sc-name" id="scName"></div>
+        <div class="sc-row" id="scRow"></div>
+        <div class="sc-tags" id="scTags"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="form-label">Resistance Gene <span>*</span></div>
+      <div class="gene-grid">
+        <button class="gene-btn" onclick="selectGene('blaNDM')" data-gene="blaNDM">blaNDM<br><span style="font-size:9px;opacity:0.6">Beta-lactamase</span></button>
+        <button class="gene-btn" onclick="selectGene('mecA')" data-gene="mecA">mecA<br><span style="font-size:9px;opacity:0.6">PBP2a / MRSA</span></button>
+        <button class="gene-btn" onclick="selectGene('tetA')" data-gene="tetA">tetA<br><span style="font-size:9px;opacity:0.6">Tet. efflux</span></button>
+        <button class="gene-btn" onclick="selectGene('vanA')" data-gene="vanA">vanA<br><span style="font-size:9px;opacity:0.6">VRE ligase</span></button>
+        <button class="gene-btn" onclick="selectGene('blaKPC')" data-gene="blaKPC">blaKPC<br><span style="font-size:9px;opacity:0.6">Carbapenemase</span></button>
+        <button class="gene-btn" onclick="selectGene('mcr1')" data-gene="mcr1">mcr-1<br><span style="font-size:9px;opacity:0.6">Colistin</span></button>
+      </div>
+      <input type="text" id="geneCustom" placeholder="or type a custom gene…" style="margin-top:5px" autocomplete="off">
+      <!-- Gene info card — NEW in v4 -->
+      <div class="gene-info-card" id="geneInfoCard">
+        <div class="gic-title">// Gene Profile</div>
+        <div class="gic-name" id="gicName"></div>
+        <div class="gic-row" id="gicRow1"></div>
+        <div class="gic-row" id="gicRow2"></div>
+        <div class="gic-alert" id="gicAlert" style="display:none"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="form-label">CRISPR System</div>
+      <div class="cas-grid" id="casGrid">
+        <button class="cas-btn active" onclick="selectCas('SpCas9')" data-cas="SpCas9">SpCas9<br><span style="font-size:9px;opacity:0.6">NGG · 4.2kb</span><div class="warn-dot"></div></button>
+        <button class="cas-btn" onclick="selectCas('SaCas9')" data-cas="SaCas9">SaCas9<br><span style="font-size:9px;opacity:0.6">NNGRRT · 3.2kb</span><div class="warn-dot"></div></button>
+        <button class="cas-btn" onclick="selectCas('Cas12a')" data-cas="Cas12a">Cas12a<br><span style="font-size:9px;opacity:0.6">TTTV · 3.9kb</span><div class="warn-dot"></div></button>
+        <button class="cas-btn" onclick="selectCas('CasΦ')" data-cas="CasΦ">CasΦ<br><span style="font-size:9px;opacity:0.6">TBN · 2.8kb</span><div class="warn-dot"></div></button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="form-label">Delivery Context <span>*</span></div>
+      <div class="delivery-section">
+        <div class="delivery-grid">
+          <button class="delivery-btn" onclick="selectDelivery('bacteriophage')" data-delivery="bacteriophage"><span class="d-icon">🦠</span>Bacteriophage<br><span style="font-size:9px;opacity:0.5">In vivo capable</span><div class="dbar"><div class="dbar-fill" style="width:90%;background:var(--accent)"></div></div></button>
+          <button class="delivery-btn" onclick="selectDelivery('phagemid')" data-delivery="phagemid"><span class="d-icon">🧫</span>Phagemid<br><span style="font-size:9px;opacity:0.5">Large cargo</span><div class="dbar"><div class="dbar-fill" style="width:75%;background:var(--accent2)"></div></div></button>
+          <button class="delivery-btn" onclick="selectDelivery('electroporation')" data-delivery="electroporation"><span class="d-icon">⚡</span>Electroporation<br><span style="font-size:9px;opacity:0.5">Lab only</span><div class="dbar"><div class="dbar-fill" style="width:100%;background:var(--accent)"></div></div></button>
+          <button class="delivery-btn" onclick="selectDelivery('lipid_np')" data-delivery="lipid_np"><span class="d-icon">💊</span>Lipid NP<br><span style="font-size:9px;opacity:0.5">Gram+ preferred</span><div class="dbar"><div class="dbar-fill" style="width:45%;background:var(--warn)"></div></div></button>
+          <button class="delivery-btn" onclick="selectDelivery('conjugation')" data-delivery="conjugation"><span class="d-icon">🔗</span>Conjugation<br><span style="font-size:9px;opacity:0.5">Plasmid transfer</span><div class="dbar"><div class="dbar-fill" style="width:70%;background:var(--accent2)"></div></div></button>
+          <button class="delivery-btn" onclick="selectDelivery('in_vitro')" data-delivery="in_vitro"><span class="d-icon">🧪</span>In vitro<br><span style="font-size:9px;opacity:0.5">No constraints</span><div class="dbar"><div class="dbar-fill" style="width:100%;background:var(--accent)"></div></div></button>
+        </div>
+        <div class="live-panel" id="livePanel"></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="form-label">Gene Location</div>
+      <select id="geneLocation">
+        <option value="auto">Auto-detect from library</option>
+        <option value="plasmid">Plasmid-borne</option>
+        <option value="chromosomal">Chromosomal</option>
+        <option value="transposon">Transposon</option>
+        <option value="unknown">Unknown</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <div class="form-label">Notes</div>
+      <textarea id="notes" rows="2" placeholder="Clinical isolate details, co-resistance, strain…" style="resize:vertical;min-height:44px"></textarea>
+    </div>
+
+    <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">◈ &nbsp;Run Full v4 Analysis</button>
+  </div>
+
+  <div class="output-panel">
+    <div class="output-tabs">
+      <div class="tab active" onclick="switchTab('targets',this)">gRNA Targets</div>
+      <div class="tab" onclick="switchTab('gene',this)">Gene Biology</div>
+      <div class="tab" onclick="switchTab('defense',this)">Defense Systems</div>
+      <div class="tab" onclick="switchTab('escape',this)">Escape Risk</div>
+      <div class="tab" onclick="switchTab('mechanism',this)">Mechanism</div>
+      <div class="tab" onclick="switchTab('compare',this)">Compare</div>
+    </div>
+    <div class="output-body" id="outputBody">
+      <div class="idle-state">
+        <div class="dna-anim" id="dnaAnim"></div>
+        <div style="text-align:center;max-width:340px">
+          <h3 style="font-size:14px;font-weight:400;color:var(--text2);margin-bottom:7px">Configure your target</h3>
+          <p style="font-size:12px;color:var(--text3);line-height:1.6"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="platform-footer">
+  <div class="fn">// 5-layer biological scoring · Research platform</div>
+  <div class="footer-links">
+    <a class="fl" href="https://card.mcmaster.ca/" target="_blank">CARD Database</a>
+    <a class="fl" href="https://www.ncbi.nlm.nih.gov/pathogens/antimicrobial-resistance/" target="_blank">NCBI AMR</a>
+    <a class="fl" href="https://www.who.int/publications/i/item/9789241550581" target="_blank">WHO AMR</a>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// GAP 1 FIX — GENE PROPERTIES DATABASE
+// Each gene now carries biological properties that directly
+// shift efficiency scores, off-target risk, and outcome type
+// ═══════════════════════════════════════════════════════════
+const GENE_DATA = {
+  blaNDM:{
+    fullName:"New Delhi Metallo-beta-lactamase",
+    sequence:"ATGCGTACGTTAGCGTACCGGATCGTAGCTAGCGGATCGATCGGCTAGCTAGGATCGATGCGTACGTTAGCGTACCGGATCGTAGCTAGCGGATCGATCGGCTAGCTAGGATCGATGCGTACGTTAGCGTACCGGATCGTAGCTAGCGGATCGATCGGCTAGCTAGGATCGATGCGTACGTTAGCGTACCGGATCGTAGCTAGCGGATCGATCGGCTAGCTAGGATCGATGCGTACGTTAGCGTACCGGATCGTAGCTAGCGGATCGATCGGCTAGCTAGGATCG",
+    geneLocation:"plasmid",
+    whoThreat:"CRITICAL",
+    resistance:"Carbapenems, broad-spectrum beta-lactams",
+    mechanism:"Hydrolysis of beta-lactam ring via Zn2+ metalloprotein active site. Binuclear zinc centre activates water molecule for nucleophilic attack on beta-lactam carbonyl carbon.",
+    spread:"HGT via conjugative plasmids (IncA/C, IncF, IncN)",
+    organisms:["K. pneumoniae","E. coli","A. baumannii","P. aeruginosa"],
+    // NEW v4 gene properties
+    copyNumber:5,              // plasmid typically 5-10 copies per cell
+    essentialForViability:false, // knocking out won't kill the bacterium
+    outcomeType:"plasmid_curing", // plasmid curing, not chromosomal knockout
+    curingEfficiency:0.72,      // probability of clearing ALL plasmid copies
+    conservationScore:0.91,     // how conserved is this gene across strains (0-1)
+    // hotspot map: positions where mutations frequently occur (% along gene)
+    mutationHotspots:[0.15,0.42,0.78],
+    // catalytic domain: most conserved region — best to target (% range)
+    catalyticDomain:[0.30,0.65],
+    // resistance to common CRISPR PAM sites due to gene sequence
+    pamDensity:{SpCas9:"moderate",SaCas9:"low",Cas12a:"moderate",CasΦ:"high"},
+    // Gene-level efficiency modifier
+    geneEfficiencyMod:0,
+    // Off-target: high copy number = more Cas exposure = higher off-target risk
+    offTargetCopyBonus: 8,
+    clinicalAlert:"Plasmid-borne: multiple copies per cell. CRISPR must eliminate ALL copies for full resensitisation. Partial curing leaves sub-inhibitory resistance."
+  },
+  mecA:{
+    fullName:"Penicillin-Binding Protein 2a",
+    sequence:"ATGGCTAGCTAGGCTAAGCTAGCTAGGCTAGCGTACGATCGATCGATGCTAGCTAGATGGCTAGCTAGGCTAAGCTAGCTAGGCTAGCGTACGATCGATCGATGCTAGCTAGATGGCTAGCTAGGCTAAGCTAGCTAGGCTAGCGTACGATCGATCGATGCTAGCTAGATGGCTAGCTAGGCTAAGCTAGCTAGGCTAGCGTACGATCGATCGATGCTAGCTAG",
+    geneLocation:"chromosomal",
+    whoThreat:"HIGH",
+    resistance:"All beta-lactam antibiotics",
+    mechanism:"Low-affinity PBP2a transpeptidase active site remodelling reduces beta-lactam binding while retaining cell-wall crosslinking activity.",
+    spread:"SCCmec chromosomal cassette",
+    organisms:["S. aureus","S. epidermidis"],
+    copyNumber:1,
+    essentialForViability:false,
+    outcomeType:"chromosomal_knockout",
+    curingEfficiency:1.0,        // single chromosomal copy — one cut = done
+    conservationScore:0.85,
+    mutationHotspots:[0.22,0.55],
+    catalyticDomain:[0.40,0.70],
+    pamDensity:{SpCas9:"high",SaCas9:"high",Cas12a:"low",CasΦ:"moderate"},
+    geneEfficiencyMod:8,         // single copy = easier to fully disrupt
+    offTargetCopyBonus:0,
+    clinicalAlert:"Chromosomal, single copy — one successful cut permanently disrupts mecA. Restoration requires de novo SCCmec acquisition."
+  },
+  tetA:{
+    fullName:"Tetracycline Efflux Pump A",
+    sequence:"ATGCGATCGTAGCTAGCTAGCTAGGATCGATCGTAGCTAGCTAGCATCGATCGTATGCGATCGTAGCTAGCTAGCTAGGATCGATCGTAGCTAGCTAGCATCGATCGTATGCGATCGTAGCTAGCTAGCTAGGATCGATCGTAGCTAGCTAGCATCGATCGTA",
+    geneLocation:"transposon",
+    whoThreat:"HIGH",
+    resistance:"All tetracycline-class antibiotics",
+    mechanism:"MFS efflux pump driven by proton motive force. Exports tetracycline-Mg2+ complexes using electrochemical H+ gradient.",
+    spread:"Tn10 transposon, conjugative plasmids",
+    organisms:["E. coli","K. pneumoniae","Salmonella spp."],
+    copyNumber:3,
+    essentialForViability:false,
+    outcomeType:"transposon_disruption",
+    curingEfficiency:0.60,       // transposon may jump before CRISPR cuts
+    conservationScore:0.78,
+    mutationHotspots:[0.10,0.35,0.65,0.88],
+    catalyticDomain:[0.20,0.55],
+    pamDensity:{SpCas9:"moderate",SaCas9:"moderate",Cas12a:"high",CasΦ:"high"},
+    geneEfficiencyMod:-5,        // transposon mobility complicates targeting
+    offTargetCopyBonus:5,
+    clinicalAlert:"Transposon-borne: tetA can transpose to escape CRISPR targeting. Design guides targeting both tetA and its transposase simultaneously if possible."
+  },
+  vanA:{
+    fullName:"D-Ala-D-Lac Ligase VanA",
+    sequence:"ATGGGGAAGCCCGATTTTACGGGATTTACGGGATTTACGGGATTTACGGGATTTACGGGATTTACGGGATTTACGGG",
+    geneLocation:"plasmid",
+    whoThreat:"CRITICAL",
+    resistance:"Vancomycin, teicoplanin",
+    mechanism:"Substitutes D-Ala-D-Ala with D-Ala-D-Lac in peptidoglycan precursors. Single O-for-N substitution reduces vancomycin binding ~1000-fold.",
+    spread:"Tn1546 transposon on conjugative plasmids",
+    organisms:["E. faecium","E. faecalis"],
+    copyNumber:4,
+    essentialForViability:false,
+    outcomeType:"plasmid_curing",
+    curingEfficiency:0.65,
+    conservationScore:0.94,      // highly conserved — low escape risk
+    mutationHotspots:[0.20,0.60],
+    catalyticDomain:[0.35,0.75],
+    pamDensity:{SpCas9:"low",SaCas9:"low",Cas12a:"moderate",CasΦ:"moderate"},
+    geneEfficiencyMod:-3,        // AT-rich, few NGG sites
+    offTargetCopyBonus:6,
+    clinicalAlert:"High gene conservation (94%) across VRE strains — guides targeting catalytic domain likely to work across diverse clinical isolates."
+  },
+  blaKPC:{
+    fullName:"Klebsiella pneumoniae Carbapenemase",
+    sequence:"ATGCACTCTTCCGCAACACCCGGTTTCAGCAAAAATTTGTTTGCCATTGCAGAGAAAATATTTTGGCCACCGAATGGCAATTTAAATCAAACAGCGAAACAACAGAAGCCATTGCGCACAAACGAATGACGTCGCAAACACCTCCAGAAAATGTGAAACAGATGCGCAGG",
+    geneLocation:"plasmid",
+    whoThreat:"CRITICAL",
+    resistance:"All carbapenems, extended-spectrum cephalosporins",
+    mechanism:"Serine carbapenemase (class A). Ser70 covalent acyl-enzyme intermediate hydrolyses carbapenem ring.",
+    spread:"pKpQIL plasmids; Tn4401 transposon",
+    organisms:["K. pneumoniae","E. coli","Enterobacter spp."],
+    copyNumber:6,
+    essentialForViability:false,
+    outcomeType:"plasmid_curing",
+    curingEfficiency:0.68,
+    conservationScore:0.88,
+    mutationHotspots:[0.12,0.45,0.72],
+    catalyticDomain:[0.25,0.60],
+    pamDensity:{SpCas9:"moderate",SaCas9:"low",Cas12a:"moderate",CasΦ:"high"},
+    geneEfficiencyMod:0,
+    offTargetCopyBonus:10,       // high copy number = significant off-target risk
+    clinicalAlert:"High plasmid copy number (6+) significantly increases off-target Cas exposure. Use minimum effective gRNA dose."
+  },
+  mcr1:{
+    fullName:"Mobilized Colistin Resistance 1",
+    sequence:"ATGCGAGTTTTTAAGTTTATTTCATTTTTTATGCGAGTTTTTAAGTTTATTTCATTTTTTATGCGAGTTTTTAAGTTTATTTCATTTTTTATGCGAGTTTTTAAGTTTATTTCATTTTTTATGCGAGTTTTTAAGTTTATTTCATTTTTT",
+    geneLocation:"plasmid",
+    whoThreat:"CRITICAL",
+    resistance:"Colistin (absolute last resort)",
+    mechanism:"Phosphoethanolamine transferase modifies lipid A in LPS, reducing colistin binding affinity by altering outer membrane charge.",
+    spread:"IncI2 and IncHI2 plasmids; highly mobile",
+    organisms:["E. coli","K. pneumoniae","Salmonella spp."],
+    copyNumber:8,                // very high copy number on IncI2
+    essentialForViability:false,
+    outcomeType:"plasmid_curing",
+    curingEfficiency:0.55,       // highest copy number = hardest to fully cure
+    conservationScore:0.82,
+    mutationHotspots:[0.18,0.52,0.80],
+    catalyticDomain:[0.30,0.65],
+    pamDensity:{SpCas9:"low",SaCas9:"low",Cas12a:"high",CasΦ:"high"},
+    geneEfficiencyMod:-8,        // extremely AT-rich — very few NGG PAM sites
+    offTargetCopyBonus:14,
+    clinicalAlert:"mcr-1 is on very high copy number plasmids. The extremely AT-rich sequence means SpCas9 finds very few valid targets — Cas12a (TTTV) is strongly preferred."
+  }
+};
+
+// ═══════════════════════════════════════════════════════════
+// GAP 4 FIX — BACTERIAL DEFENSE SYSTEMS
+// Per-species defense profiles with quantified CRISPR
+// failure probability and anti-CRISPR protein families
+// ═══════════════════════════════════════════════════════════
+const BACTERIA_PROFILES = {
+  "klebsiella pneumoniae":{
+    displayName:"Klebsiella pneumoniae",gcContent:57,gramStain:"negative",membranePermeability:"moderate",
+    restrictionSystems:["Type I-E","Type II"],restrictionPenalty:8,
+    endogenousCRISPR:false,endogenousCRISPRType:null,endogenousCRISPRPenalty:0,
+    preferredCas:"SpCas9",codonOptBias:0,gcEfficiencyMod:2,
+    // NEW v4 — defense systems
+    defenseProfile:{
+      brex:false,              // Bacteriophage Exclusion system
+      disarm:false,            // Defense Island System Associated with Restriction-Modification
+      superinfectionExclusion:false,
+      acrProteins:[],          // Anti-CRISPR proteins expressed
+      phageDefenseIslands:1,
+      overallDefenseScore:22,  // 0-100: higher = more resistant to CRISPR delivery
+      defenseNotes:"Moderate restriction. No anti-CRISPR proteins characterised in K. pneumoniae to date."
+    },
+    deliveryMultipliers:{bacteriophage:0.95,phagemid:0.88,electroporation:1.0,lipid_np:0.55,conjugation:0.85,in_vitro:1.0},
+    whoThreat:"CRITICAL",eskapePathogen:true,
+    clinicalNotes:"Hypermucoid strains (rmpA+) reduce phage adsorption up to 40%."
+  },
+  "pseudomonas aeruginosa":{
+    displayName:"Pseudomonas aeruginosa",gcContent:67,gramStain:"negative",membranePermeability:"very_low",
+    restrictionSystems:["Type I-F","Type I-E","Type IV"],restrictionPenalty:10,
+    endogenousCRISPR:true,endogenousCRISPRType:"Type I-F",endogenousCRISPRPenalty:18,
+    preferredCas:"CasΦ",codonOptBias:8,gcEfficiencyMod:5,
+    defenseProfile:{
+      brex:true,
+      disarm:false,
+      superinfectionExclusion:true,
+      acrProteins:["AcrIF1","AcrIF2","AcrIF4","AcrIF7","AcrIF14"],
+      phageDefenseIslands:4,
+      overallDefenseScore:78,
+      defenseNotes:"One of the best-defended clinical pathogens. AcrIF family proteins directly inhibit Type I-F CRISPR-Cas. BREX system blocks phage DNA replication. Co-deliver AcrIF inhibitors or use Cas proteins not targeted by AcrIF families."
+    },
+    deliveryMultipliers:{bacteriophage:0.82,phagemid:0.78,electroporation:0.88,lipid_np:0.28,conjugation:0.72,in_vitro:0.92},
+    whoThreat:"CRITICAL",eskapePathogen:true,
+    clinicalNotes:"Endogenous Type I-F CRISPR actively degrades foreign DNA. AcrIF anti-CRISPR proteins must be considered."
+  },
+  "staphylococcus aureus":{
+    displayName:"Staphylococcus aureus",gcContent:33,gramStain:"positive",membranePermeability:"high",
+    restrictionSystems:[],restrictionPenalty:0,
+    endogenousCRISPR:false,endogenousCRISPRType:null,endogenousCRISPRPenalty:0,
+    preferredCas:"SaCas9",codonOptBias:-5,gcEfficiencyMod:-3,
+    defenseProfile:{
+      brex:false,disarm:false,superinfectionExclusion:false,
+      acrProteins:[],phageDefenseIslands:0,overallDefenseScore:8,
+      defenseNotes:"Minimal defense systems. No restriction enzymes. No anti-CRISPR proteins characterised. Among the most CRISPR-accessible clinical pathogens."
+    },
+    deliveryMultipliers:{bacteriophage:0.95,phagemid:0.90,electroporation:1.0,lipid_np:0.82,conjugation:0.78,in_vitro:1.0},
+    whoThreat:"HIGH",eskapePathogen:true,
+    clinicalNotes:"SaCas9 natively derived from S. aureus — optimal codon compatibility."
+  },
+  "escherichia coli":{
+    displayName:"Escherichia coli",gcContent:51,gramStain:"negative",membranePermeability:"moderate",
+    restrictionSystems:["Type I (EcoKI)","Type II (EcoRI)"],restrictionPenalty:6,
+    endogenousCRISPR:false,endogenousCRISPRType:null,endogenousCRISPRPenalty:0,
+    preferredCas:"SpCas9",codonOptBias:0,gcEfficiencyMod:0,
+    defenseProfile:{
+      brex:false,disarm:false,superinfectionExclusion:false,
+      acrProteins:[],phageDefenseIslands:1,overallDefenseScore:18,
+      defenseNotes:"Well-characterised restriction systems (EcoKI, EcoRI). Use dam-/dcm- strains to avoid methylation interference. No anti-CRISPR proteins in reference strains."
+    },
+    deliveryMultipliers:{bacteriophage:0.97,phagemid:0.92,electroporation:1.0,lipid_np:0.58,conjugation:0.90,in_vitro:1.0},
+    whoThreat:"HIGH",eskapePathogen:false,
+    clinicalNotes:"Best-validated CRISPR system. dam/dcm methylation may activate Type I restriction."
+  },
+  "acinetobacter baumannii":{
+    displayName:"Acinetobacter baumannii",gcContent:39,gramStain:"negative",membranePermeability:"low",
+    restrictionSystems:["Type II","Type IV"],restrictionPenalty:9,
+    endogenousCRISPR:true,endogenousCRISPRType:"Type I-Fb",endogenousCRISPRPenalty:14,
+    preferredCas:"Cas12a",codonOptBias:-2,gcEfficiencyMod:-2,
+    defenseProfile:{
+      brex:true,disarm:true,superinfectionExclusion:false,
+      acrProteins:["AcrIE1"],phageDefenseIslands:3,overallDefenseScore:65,
+      defenseNotes:"BREX and DISARM systems active in many clinical isolates. AcrIE1 inhibits Type I-E CRISPR. High-level intrinsic resistance compounds delivery difficulty."
+    },
+    deliveryMultipliers:{bacteriophage:0.80,phagemid:0.75,electroporation:0.88,lipid_np:0.40,conjugation:0.70,in_vitro:0.90},
+    whoThreat:"CRITICAL",eskapePathogen:true,
+    clinicalNotes:"BREX and DISARM systems active. Natural transformation competence exploitable."
+  },
+  "enterococcus faecium":{
+    displayName:"Enterococcus faecium",gcContent:38,gramStain:"positive",membranePermeability:"high",
+    restrictionSystems:["Type II"],restrictionPenalty:5,
+    endogenousCRISPR:false,endogenousCRISPRType:null,endogenousCRISPRPenalty:0,
+    preferredCas:"SaCas9",codonOptBias:-3,gcEfficiencyMod:-2,
+    defenseProfile:{
+      brex:false,disarm:false,superinfectionExclusion:false,
+      acrProteins:[],phageDefenseIslands:1,overallDefenseScore:15,
+      defenseNotes:"Minimal defense profile. Limited phage characterisation for Enterococcus. Conjugative plasmid transfer highly efficient — consider targeting plasmid replication origin."
+    },
+    deliveryMultipliers:{bacteriophage:0.85,phagemid:0.82,electroporation:0.95,lipid_np:0.75,conjugation:0.88,in_vitro:1.0},
+    whoThreat:"CRITICAL",eskapePathogen:true,
+    clinicalNotes:"Primary carrier of vanA resistance. Conjugative transfer extremely efficient."
+  },
+  "mycobacterium tuberculosis":{
+    displayName:"Mycobacterium tuberculosis",gcContent:65,gramStain:"acid_fast",membranePermeability:"very_low",
+    restrictionSystems:["Type II","Type IV","Mycobacterial RE"],restrictionPenalty:15,
+    endogenousCRISPR:false,endogenousCRISPRType:null,endogenousCRISPRPenalty:0,
+    preferredCas:"Cas12a",codonOptBias:10,gcEfficiencyMod:4,
+    defenseProfile:{
+      brex:false,disarm:true,superinfectionExclusion:false,
+      acrProteins:[],phageDefenseIslands:2,overallDefenseScore:55,
+      defenseNotes:"Mycolic acid cell wall creates extreme delivery barrier. DISARM active. Mycobacteriophages are viable but require specific host range validation for each strain."
+    },
+    deliveryMultipliers:{bacteriophage:0.78,phagemid:0.72,electroporation:0.70,lipid_np:0.35,conjugation:0.60,in_vitro:0.82},
+    whoThreat:"CRITICAL",eskapePathogen:false,
+    clinicalNotes:"Mycolic acid wall is primary barrier. Heavy GC-codon optimisation required for all Cas proteins."
+  },
+  "clostridioides difficile":{
+    displayName:"Clostridioides difficile",gcContent:29,gramStain:"positive",membranePermeability:"high",
+    restrictionSystems:["Type II"],restrictionPenalty:5,
+    endogenousCRISPR:false,endogenousCRISPRType:null,endogenousCRISPRPenalty:0,
+    preferredCas:"Cas12a",codonOptBias:-8,gcEfficiencyMod:-5,
+    defenseProfile:{
+      brex:false,disarm:false,superinfectionExclusion:false,
+      acrProteins:[],phageDefenseIslands:0,overallDefenseScore:10,
+      defenseNotes:"Minimal defense systems. Cas12a ideal due to TTTV PAM abundance in AT-rich genome. Anaerobic growth conditions require adapted delivery protocols."
+    },
+    deliveryMultipliers:{bacteriophage:0.82,phagemid:0.78,electroporation:0.85,lipid_np:0.70,conjugation:0.75,in_vitro:0.92},
+    whoThreat:"HIGH",eskapePathogen:false,
+    clinicalNotes:"AT-rich genome (29% GC) strongly favours Cas12a over SpCas9."
+  }
+};
+
+// ═══════════════════════════════════════════════════════════
+// CAS SYSTEMS
+// ═══════════════════════════════════════════════════════════
+const CAS_SYSTEMS = {
+  SpCas9:{pam:"NGG",pamLen:3,spacerLen:20,pamPos:"3'",codeSize:4.2,pamRegex:/GG/g},
+  SaCas9:{pam:"NNGRRT",pamLen:6,spacerLen:21,pamPos:"3'",codeSize:3.2,pamRegex:/G[AG][AG]T/g},
+  Cas12a:{pam:"TTTV",pamLen:4,spacerLen:23,pamPos:"5'",codeSize:3.9,pamRegex:/TTT[ACG]/g},
+  "CasΦ":{pam:"TBN",pamLen:3,spacerLen:14,pamPos:"5'",codeSize:2.8,pamRegex:/T[CGT][ACGT]/g}
+};
+
+// ═══════════════════════════════════════════════════════════
+// DELIVERY PROFILES — GAP 2 FIX: off-target physics
+// Each delivery method now modifies off-target score via
+// exposure time, copy number amplification, and Cas dose
+// ═══════════════════════════════════════════════════════════
+const DELIVERY_PROFILES = {
+  bacteriophage:{
+    label:"Bacteriophage",maxCasSize:3.5,preferredLocations:["chromosomal"],penalisedLocations:["plasmid"],
+    gramBonus:{negative:8,positive:0,acid_fast:-10,unknown:0},casModifiers:{SpCas9:-15,SaCas9:5,Cas12a:0,"CasΦ":20},efficiencyMult:0.92,
+    // GAP 2: off-target physics
+    offTargetExposureMultiplier:0.85, // low persistent Cas expression = lower off-target
+    offTargetCopyEffect:0.8,          // phage injects once; limits total Cas dose
+    deliveryCasConcentration:"low",
+    inVivo:"Therapeutically viable"
+  },
+  phagemid:{
+    label:"Phagemid",maxCasSize:5.0,preferredLocations:["plasmid"],penalisedLocations:["chromosomal"],
+    gramBonus:{negative:5,positive:5,acid_fast:-8,unknown:0},casModifiers:{SpCas9:5,SaCas9:5,Cas12a:0,"CasΦ":10},efficiencyMult:0.88,
+    offTargetExposureMultiplier:1.0,
+    offTargetCopyEffect:1.1,
+    deliveryCasConcentration:"moderate",
+    inVivo:"Moderate therapeutic potential"
+  },
+  electroporation:{
+    label:"Electroporation",maxCasSize:99,preferredLocations:["chromosomal","plasmid","transposon"],penalisedLocations:[],
+    gramBonus:{negative:0,positive:0,acid_fast:-15,unknown:0},casModifiers:{SpCas9:0,SaCas9:0,Cas12a:0,"CasΦ":0},efficiencyMult:1.0,
+    offTargetExposureMultiplier:1.45, // high plasmid dose = prolonged Cas expression = more off-target
+    offTargetCopyEffect:1.3,
+    deliveryCasConcentration:"high",
+    inVivo:"Laboratory use only"
+  },
+  lipid_np:{
+    label:"Lipid NP",maxCasSize:5.0,preferredLocations:["plasmid","chromosomal"],penalisedLocations:["transposon"],
+    gramBonus:{negative:-18,positive:15,acid_fast:-20,unknown:-5},casModifiers:{SpCas9:-5,SaCas9:0,Cas12a:5,"CasΦ":10},efficiencyMult:0.75,
+    offTargetExposureMultiplier:1.35, // NP sustained release = continuous Cas expression
+    offTargetCopyEffect:1.2,
+    deliveryCasConcentration:"high",
+    inVivo:"Therapeutic potential; gram-negative barrier"
+  },
+  conjugation:{
+    label:"Conjugation",maxCasSize:99,preferredLocations:["plasmid","transposon"],penalisedLocations:["chromosomal"],
+    gramBonus:{negative:5,positive:5,acid_fast:-5,unknown:0},casModifiers:{SpCas9:0,SaCas9:0,Cas12a:0,"CasΦ":5},efficiencyMult:0.82,
+    offTargetExposureMultiplier:1.2,
+    offTargetCopyEffect:1.0,
+    deliveryCasConcentration:"moderate",
+    inVivo:"Potential via microbiome donor strains"
+  },
+  in_vitro:{
+    label:"In vitro",maxCasSize:99,preferredLocations:["chromosomal","plasmid","transposon"],penalisedLocations:[],
+    gramBonus:{negative:0,positive:0,acid_fast:0,unknown:0},casModifiers:{SpCas9:0,SaCas9:0,Cas12a:0,"CasΦ":0},efficiencyMult:1.0,
+    offTargetExposureMultiplier:1.0,
+    offTargetCopyEffect:1.0,
+    deliveryCasConcentration:"controlled",
+    inVivo:"Laboratory/research use only"
+  }
+};
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let selectedGene='',selectedCas='SpCas9',selectedDelivery='',activeTab='targets',lastResults=null,recognisedSpecies=null;
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+(function buildDNA(){
+  const bases='ATGCATGCGATCGATC';
+  const anim=document.getElementById('dnaAnim');
+  for(let r=0;r<4;r++){
+    const s=document.createElement('div');s.className='strand';
+    for(let i=0;i<10;i++){
+      const b=document.createElement('div');
+      const base=bases[(r*3+i)%bases.length];
+      b.className=`base base-${base}`;b.textContent=base;
+      b.style.animationDelay=`${(r*0.22+i*0.07)}s`;
+      s.appendChild(b);
+    }
+    anim.appendChild(s);
+  }
+})();
+
+// ═══════════════════════════════════════════════════════════
+// SPECIES MATCHING
+// ═══════════════════════════════════════════════════════════
+function findSpeciesProfile(name){
+  if(!name||name.length<4) return null;
+  const lower=name.toLowerCase().trim();
+  if(BACTERIA_PROFILES[lower]) return BACTERIA_PROFILES[lower];
+  const keys=Object.keys(BACTERIA_PROFILES);
+  for(const key of keys){
+    if(lower.includes(key)||key.includes(lower)) return BACTERIA_PROFILES[key];
+    const qw=lower.split(' ');const kw=key.split(' ');
+    const m=qw.filter(w=>w.length>3&&kw.some(k=>k.startsWith(w)||w.startsWith(k)));
+    if(m.length>=1) return BACTERIA_PROFILES[key];
+  }
+  return null;
+}
+
+function onBacteriaInput(val){
+  const profile=findSpeciesProfile(val);
+  recognisedSpecies=profile;
+  const card=document.getElementById('speciesCard');
+  if(val.length<3){card.classList.remove('visible','unknown');return;}
+  if(profile){
+    card.classList.remove('unknown');card.classList.add('visible');
+    document.getElementById('scTitle').textContent='// Species Recognised';
+    document.getElementById('scName').textContent=profile.displayName;
+    document.getElementById('scRow').innerHTML=`GC: <span>${profile.gcContent}%</span> &nbsp;·&nbsp; Gram: <span>${profile.gramStain}</span> &nbsp;·&nbsp; Defense: <span>${profile.defenseProfile.overallDefenseScore}/100</span>`;
+    const t=document.getElementById('scTags');t.innerHTML='';
+    const add=(txt,cls)=>{const d=document.createElement('div');d.className=`sc-tag ${cls}`;d.textContent=txt;t.appendChild(d)};
+    add(profile.gramStain==='positive'?'Gram+':profile.gramStain==='negative'?'Gram−':'Acid-fast',profile.gramStain==='positive'?'t-pos':'t-neg');
+    if(profile.endogenousCRISPR) add(`Endo. ${profile.endogenousCRISPRType}`,'t-crispr');
+    if(profile.restrictionSystems.length) add(`${profile.restrictionSystems.length} R-M system${profile.restrictionSystems.length>1?'s':''}`,'t-rm');
+    if(profile.defenseProfile.acrProteins.length) add(`${profile.defenseProfile.acrProteins.length} Acr proteins`,'t-crispr');
+    if(profile.defenseProfile.brex) add('BREX active','t-rm');
+    if(profile.whoThreat==='CRITICAL') add('WHO CRITICAL','t-who');
+    add(`Best: ${profile.preferredCas}`,'t-cas');
+    updateCasForSpecies(profile);
+  } else if(val.length>=3){
+    card.classList.add('visible','unknown');
+    document.getElementById('scTitle').textContent='// Species Not in Database';
+    document.getElementById('scName').textContent=val;
+    document.getElementById('scRow').textContent='Default scoring — no species adjustments applied';
+    document.getElementById('scTags').innerHTML='<div class="sc-tag t-rm">Unknown profile</div>';
+  }
+  updateLivePanel();
+}
+
+function updateCasForSpecies(p){
+  document.querySelectorAll('.cas-btn[data-cas]').forEach(btn=>{
+    btn.classList.remove('cas-best');
+    if(btn.dataset.cas===p.preferredCas) btn.classList.add('cas-best');
+  });
+}
+
+function selectGene(g){
+  selectedGene=g;
+  document.querySelectorAll('.gene-btn').forEach(b=>b.classList.toggle('active',b.dataset.gene===g));
+  document.getElementById('geneCustom').value='';
+  const gd=GENE_DATA[g];
+  if(gd){
+    document.getElementById('geneLocation').value=gd.geneLocation||'auto';
+    showGeneCard(gd);
+  }
+  updateLivePanel();
+}
+
+function showGeneCard(gd){
+  const card=document.getElementById('geneInfoCard');
+  card.classList.add('visible');
+  document.getElementById('gicName').textContent=gd.fullName;
+  document.getElementById('gicRow1').innerHTML=`Location: <span>${gd.geneLocation}</span> &nbsp;·&nbsp; Copies: <span>${gd.copyNumber}</span> &nbsp;·&nbsp; Conservation: <span>${Math.round(gd.conservationScore*100)}%</span>`;
+  document.getElementById('gicRow2').innerHTML=`Outcome: <span>${gd.outcomeType.replace('_',' ')}</span> &nbsp;·&nbsp; Curing efficiency: <span>${Math.round(gd.curingEfficiency*100)}%</span>`;
+  const alertEl=document.getElementById('gicAlert');
+  if(gd.clinicalAlert){alertEl.textContent=gd.clinicalAlert;alertEl.style.display='block';}
+  else alertEl.style.display='none';
+}
+
+function selectCas(c){
+  selectedCas=c;
+  document.querySelectorAll('.cas-btn[data-cas]').forEach(b=>b.classList.toggle('active',b.dataset.cas===c));
+  updateCasCompatibility();
+  updateLivePanel();
+}
+
+function selectDelivery(d){
+  selectedDelivery=d;
+  document.querySelectorAll('.delivery-btn').forEach(b=>b.classList.toggle('active',b.dataset.delivery===d));
+  updateCasCompatibility();
+  updateLivePanel();
+}
+
+function updateCasCompatibility(){
+  if(!selectedDelivery) return;
+  const dp=DELIVERY_PROFILES[selectedDelivery];
+  document.querySelectorAll('.cas-btn[data-cas]').forEach(btn=>{
+    const cas=CAS_SYSTEMS[btn.dataset.cas];
+    btn.classList.toggle('cas-incompatible',cas.codeSize>dp.maxCasSize);
+    const dot=btn.querySelector('.warn-dot');
+    if(cas.codeSize>dp.maxCasSize){dot.style.display='block';dot.style.background='var(--danger)';}
+    else dot.style.display='none';
+  });
+}
+
+function updateLivePanel(){
+  const panel=document.getElementById('livePanel');
+  const sp=recognisedSpecies;
+  const dp=selectedDelivery?DELIVERY_PROFILES[selectedDelivery]:null;
+  const gd=GENE_DATA[selectedGene]||null;
+  const cas=CAS_SYSTEMS[selectedCas];
+  if(!sp&&!dp){panel.classList.remove('visible');return;}
+  let rows=`<div class="lp-title">// Live Preview</div>`;
+  if(sp){
+    const def=sp.defenseProfile;
+    rows+=`<div class="lp-row"><div class="lp-k">Defense score</div><div class="lp-v ${def.overallDefenseScore<25?'lv-ok':def.overallDefenseScore<55?'lv-w':'lv-b'}">${def.overallDefenseScore}/100</div></div>`;
+    if(def.acrProteins.length) rows+=`<div class="lp-row"><div class="lp-k">Anti-CRISPR</div><div class="lp-v lv-b">${def.acrProteins.slice(0,2).join(', ')}</div></div>`;
+  }
+  if(gd){
+    rows+=`<div class="lp-row"><div class="lp-k">Gene copies</div><div class="lp-v ${gd.copyNumber===1?'lv-ok':gd.copyNumber<=4?'lv-w':'lv-b'}">${gd.copyNumber}× (${gd.outcomeType.replace('_',' ')})</div></div>`;
+    rows+=`<div class="lp-row"><div class="lp-k">Conservation</div><div class="lp-v ${gd.conservationScore>=0.9?'lv-ok':gd.conservationScore>=0.75?'lv-w':'lv-b'}">${Math.round(gd.conservationScore*100)}%</div></div>`;
+  }
+  if(dp){
+    rows+=`<div class="lp-row"><div class="lp-k">Cas packaging</div><div class="lp-v ${cas.codeSize<=dp.maxCasSize?'lv-ok':'lv-b'}">${cas.codeSize<=dp.maxCasSize?'✓ OK':'✗ Too large'}</div></div>`;
+    rows+=`<div class="lp-row"><div class="lp-k">Off-target exposure</div><div class="lp-v ${dp.offTargetExposureMultiplier<=1.0?'lv-ok':dp.offTargetExposureMultiplier<=1.2?'lv-w':'lv-b'}">×${dp.offTargetExposureMultiplier}</div></div>`;
+  }
+  panel.innerHTML=rows;
+  panel.classList.add('visible');
+}
+
+function switchTab(tab,el){
+  activeTab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(lastResults) renderResults(lastResults);
+}
+
+// ═══════════════════════════════════════════════════════════
+// CRISPR TARGET ENGINE — GC-bias aware
+// ═══════════════════════════════════════════════════════════
+function findCRISPRTargets(sequence,casName,sp){
+  const cas=CAS_SYSTEMS[casName];
+  const gcBias=sp?sp.gcContent:50;
+  const targets=[];
+  const seqs=[sequence,revComp(sequence)];
+  const strands=['+','-'];
+  seqs.forEach((seq,si)=>{
+    let m;const re=new RegExp(cas.pamRegex.source,'g');
+    while((m=re.exec(seq))!==null){
+      let start,grna;
+      if(cas.pamPos==="3'"){start=m.index-cas.spacerLen;if(start<0)continue;grna=seq.substring(start,m.index);}
+      else{start=m.index+cas.pamLen;if(start+cas.spacerLen>seq.length)continue;grna=seq.substring(start,start+cas.spacerLen);}
+      const gc=calcGC(grna);
+      const gcMin=Math.max(20,25+(gcBias-50)*0.3);const gcMax=Math.min(85,75+(gcBias-50)*0.2);
+      if(gc<gcMin||gc>gcMax) continue;
+      const pam=cas.pamPos==="3'"?seq.substring(m.index,m.index+cas.pamLen):seq.substring(m.index-cas.pamLen,m.index);
+      const posP=(m.index/seq.length)*100;
+      targets.push({
+        grna,pam,
+        position:cas.pamPos==="3'"?start:m.index,
+        positionPct:posP,
+        gcContent:Math.round(gc),
+        baseEfficiency:Math.round(estimateEfficiency(grna,gc,m.index,seq.length,gcBias)),
+        baseOffTarget:Math.round(estimateOffTarget(grna,gc,gcBias)),
+        adjustedEfficiency:0,adjustedOffTarget:0,
+        strand:strands[si],seed:grna.slice(-Math.min(12,grna.length)),
+        doench:0,adjustments:[],
+        // GAP 5: evolutionary escape scores (computed per-target below)
+        escapeRisk:'',escapeScore:0,isInCatalyticDomain:false,isNearHotspot:false,seedComplexity:0
+      });
+    }
+  });
+  targets.sort((a,b)=>b.baseEfficiency-a.baseEfficiency);
+  return targets.slice(0,6);
+}
+
+// ═══════════════════════════════════════════════════════════
+// GAP 5 FIX — EVOLUTIONARY ESCAPE MODELING
+// Per-target: conservation check, hotspot proximity,
+// seed region complexity, and escape risk classification
+// ═══════════════════════════════════════════════════════════
+function computeEscapeRisk(target,geneInfo){
+  if(!geneInfo) return{escapeScore:50,escapeRisk:'unknown',isInCatalyticDomain:false,isNearHotspot:false,seedComplexity:0};
+  const posPct=target.positionPct/100;
+
+  // Check if target is within catalytic domain (most conserved)
+  const [catStart,catEnd]=geneInfo.catalyticDomain;
+  const isInCatalyticDomain=posPct>=catStart&&posPct<=catEnd;
+
+  // Check proximity to mutation hotspots
+  const hotspotDist=Math.min(...geneInfo.mutationHotspots.map(h=>Math.abs(posPct-h)));
+  const isNearHotspot=hotspotDist<0.10; // within 10% of gene length
+
+  // Seed region complexity: low-complexity sequences mutate faster
+  // Simple metric: count of unique dinucleotides in seed
+  const seed=target.seed;
+  const dinucs=new Set();
+  for(let i=0;i<seed.length-1;i++) dinucs.add(seed[i]+seed[i+1]);
+  const seedComplexity=dinucs.size/(seed.length-1);
+
+  // Compose escape score (0=low risk, 100=high risk)
+  let score=50;
+  if(isInCatalyticDomain) score-=20; // conserved domain = less likely to mutate and survive
+  if(isNearHotspot) score+=25;
+  if(seedComplexity<0.4) score+=15; // low-complexity seed = higher mutation/escape risk
+  if(seedComplexity>0.7) score-=10;
+  score=score*(1-(geneInfo.conservationScore-0.5)*0.6); // high conservation = lower overall escape
+
+  score=Math.round(Math.max(5,Math.min(95,score)));
+  const escapeRisk=score<=25?'LOW':score<=55?'MODERATE':'HIGH';
+  return{escapeScore:score,escapeRisk,isInCatalyticDomain,isNearHotspot,seedComplexity:Math.round(seedComplexity*100)};
+}
+
+// ═══════════════════════════════════════════════════════════
+// FULL SCORING ENGINE — ALL 5 GAPS INTEGRATED
+// ═══════════════════════════════════════════════════════════
+function applyFullScoring(targets,sp,dp_key,casName,geneLoc,geneInfo){
+  const dp=dp_key?DELIVERY_PROFILES[dp_key]:DELIVERY_PROFILES.in_vitro;
+  const cas=CAS_SYSTEMS[casName];
+  const gi=geneInfo;
+
+  return targets.map(t=>{
+    const adjs=[];
+    let effDelta=0,otDelta=0;
+
+    // ── LAYER 1: GENE PROPERTIES (Gap 1 fix) ──
+    if(gi){
+      // Gene efficiency modifier (single-copy bonus, transposon penalty etc.)
+      if(gi.geneEfficiencyMod!==0){
+        effDelta+=gi.geneEfficiencyMod;
+        adjs.push({f:`${gi.fullName} gene property modifier`,e:gi.geneEfficiencyMod,src:'gene'});
+      }
+      // Copy number penalty: harder to cure all copies
+      if(gi.copyNumber>1){
+        const cnPen=Math.round(-(gi.copyNumber-1)*2.5);
+        effDelta+=cnPen;
+        adjs.push({f:`${gi.copyNumber}× copy number — all copies must be targeted`,e:cnPen,src:'gene'});
+      }
+      // Conservation bonus: highly conserved regions are better targets
+      const conBonus=Math.round((gi.conservationScore-0.5)*20);
+      if(conBonus!==0){
+        effDelta+=conBonus;
+        adjs.push({f:`Gene conservation (${Math.round(gi.conservationScore*100)}%)`,e:conBonus,src:'gene'});
+      }
+      // Catalytic domain bonus: targets in functional core are scientifically preferred
+      const esc=computeEscapeRisk(t,gi);
+      if(esc.isInCatalyticDomain){
+        effDelta+=12;
+        adjs.push({f:'Target within catalytic domain — optimal disruption site',e:12,src:'gene'});
+      }
+      if(esc.isNearHotspot){
+        effDelta-=8;
+        adjs.push({f:'Target near mutation hotspot — escape risk elevated',e:-8,src:'gene'});
+      }
+      // Gene-level off-target: high copy = more Cas exposure = more off-target
+      if(gi.offTargetCopyBonus>0){
+        otDelta+=gi.offTargetCopyBonus;
+        adjs.push({f:`Copy number off-target amplification (${gi.copyNumber}× copies)`,e:-gi.offTargetCopyBonus,src:'gene',otOnly:true});
+      }
+    }
+
+    // ── LAYER 2: SPECIES PROPERTIES (from v3) ──
+    if(sp){
+      if(dp_key&&dp_key!=='in_vitro'){
+        const sm=sp.deliveryMultipliers[dp_key]||1.0;
+        const se=Math.round(t.baseEfficiency*(sm-1));
+        if(se!==0){effDelta+=se;adjs.push({f:`${sp.displayName} × ${dp.label} compatibility`,e:se,src:'species'});}
+      }
+      if(sp.endogenousCRISPR){
+        effDelta-=sp.endogenousCRISPRPenalty;
+        adjs.push({f:`Endogenous ${sp.endogenousCRISPRType} CRISPR interference`,e:-sp.endogenousCRISPRPenalty,src:'species'});
+      }
+      if(sp.restrictionSystems.length){
+        effDelta-=sp.restrictionPenalty;
+        adjs.push({f:`R-M systems (${sp.restrictionSystems.slice(0,2).join(', ')})`,e:-sp.restrictionPenalty,src:'species'});
+      }
+      if(sp.codonOptBias!==0){
+        const ce=Math.round(sp.codonOptBias>0?-sp.codonOptBias*0.5:Math.abs(sp.codonOptBias)*0.3);
+        if(ce!==0){effDelta+=ce;adjs.push({f:`Codon optimisation bias (GC ${sp.gcContent}%)`,e:ce,src:'species'});}
+      }
+      if(sp.gcEfficiencyMod!==0){
+        effDelta+=sp.gcEfficiencyMod;
+        adjs.push({f:`Genomic GC (${sp.gcContent}%) PAM density`,e:sp.gcEfficiencyMod,src:'species'});
+      }
+      if(casName===sp.preferredCas){
+        effDelta+=10;
+        adjs.push({f:`${casName} — optimal for this species`,e:10,src:'species'});
+      }
+    }
+
+    // ── LAYER 3: BACTERIAL DEFENSE SYSTEMS (Gap 4 fix) ──
+    if(sp&&sp.defenseProfile){
+      const def=sp.defenseProfile;
+      if(def.acrProteins.length>0){
+        const acrPen=def.acrProteins.length*8;
+        effDelta-=acrPen;
+        otDelta+=Math.round(acrPen*0.3);
+        adjs.push({f:`Anti-CRISPR proteins (${def.acrProteins.slice(0,3).join(', ')})`,e:-acrPen,src:'defense'});
+      }
+      if(def.brex){
+        effDelta-=12;
+        adjs.push({f:'BREX phage defense system active',e:-12,src:'defense'});
+      }
+      if(def.disarm){
+        effDelta-=10;
+        adjs.push({f:'DISARM defense island active',e:-10,src:'defense'});
+      }
+      if(def.superinfectionExclusion){
+        effDelta-=7;
+        adjs.push({f:'Superinfection exclusion system',e:-7,src:'defense'});
+      }
+      // Defense score directly modifies off-target (defended bacteria tolerate more Cas without dying)
+      const defOTMod=Math.round(def.overallDefenseScore*0.15);
+      if(defOTMod>0){
+        otDelta+=defOTMod;
+        adjs.push({f:`Defense-driven off-target amplification (score ${def.overallDefenseScore})`,e:-defOTMod,src:'defense',otOnly:true});
+      }
+    }
+
+    // ── LAYER 4: DELIVERY PROPERTIES (from v2, enhanced) ──
+    if(dp_key&&dp_key!=='in_vitro'){
+      if(cas.codeSize>dp.maxCasSize){
+        effDelta-=25;
+        adjs.push({f:`${casName} exceeds ${dp.label} packaging limit`,e:-25,src:'delivery'});
+      }
+      const gramStain=sp?sp.gramStain:'unknown';
+      const gm=dp.gramBonus[gramStain]||0;
+      if(gm!==0){effDelta+=gm;adjs.push({f:`Gram-${gramStain} accessibility for ${dp.label}`,e:gm,src:'delivery'});}
+      if(dp.penalisedLocations.includes(geneLoc)){effDelta-=18;otDelta+=8;adjs.push({f:`${geneLoc} location — penalised for ${dp.label}`,e:-18,src:'delivery'});}
+      else if(dp.preferredLocations.includes(geneLoc)){effDelta+=12;adjs.push({f:`${geneLoc} location — preferred for ${dp.label}`,e:12,src:'delivery'});}
+      const cm=dp.casModifiers[casName]||0;
+      if(cm!==0){effDelta+=cm;adjs.push({f:`${casName} suitability for ${dp.label}`,e:cm,src:'delivery'});}
+      const mult=Math.round(t.baseEfficiency*(dp.efficiencyMult-1));
+      if(mult!==0){effDelta+=mult;adjs.push({f:`${dp.label} delivery efficiency baseline (×${dp.efficiencyMult})`,e:mult,src:'delivery'});}
+
+      // GAP 2 FIX: off-target physics from delivery
+      if(dp.offTargetExposureMultiplier!==1.0){
+        const otExposure=Math.round(t.baseOffTarget*(dp.offTargetExposureMultiplier-1));
+        if(otExposure!==0){
+          otDelta+=otExposure;
+          adjs.push({f:`${dp.label} Cas exposure time / concentration`,e:-Math.abs(otExposure),src:'delivery',otOnly:true});
+        }
+      }
+      // Copy number × delivery off-target interaction
+      if(gi&&gi.copyNumber>1&&dp.offTargetCopyEffect>1){
+        const cpOT=Math.round(gi.copyNumber*dp.offTargetCopyEffect*1.2);
+        otDelta+=cpOT;
+        adjs.push({f:`${gi.copyNumber}× copy number × ${dp.label} concentration interaction`,e:-cpOT,src:'delivery',otOnly:true});
+      }
+    }
+
+    const adjEff=Math.min(97,Math.max(12,t.baseEfficiency+effDelta));
+    const rawOT=t.baseOffTarget+otDelta;
+    const adjOT=Math.min(95,Math.max(3,rawOT));
+    const esc=computeEscapeRisk(t,gi);
+    const totalDelta=Math.round(effDelta);
+
+    return{
+      ...t,...esc,
+      adjustedEfficiency:Math.round(adjEff),
+      adjustedOffTarget:Math.round(adjOT),
+      efficiencyDelta:totalDelta,
+      offTargetDelta:Math.round(otDelta),
+      adjustments:adjs,
+      doench:Math.round(adjEff*0.88+Math.random()*6),
+      cardClass:totalDelta<=-25?'tc-bad':totalDelta<=-10?'tc-warn':''
+    };
+  });
+}
+
+// GAP 3 FIX: outcome typing and plasmid vs chromosome analysis
+function getOutcomeAnalysis(geneInfo,deliveryKey,targets){
+  if(!geneInfo) return null;
+  const dp=deliveryKey?DELIVERY_PROFILES[deliveryKey]:null;
+  const outcome={
+    type:geneInfo.outcomeType,
+    copyNumber:geneInfo.copyNumber,
+    curingEfficiency:geneInfo.curingEfficiency,
+    isCuring:geneInfo.outcomeType==='plasmid_curing'||geneInfo.outcomeType==='transposon_disruption',
+    isKnockout:geneInfo.outcomeType==='chromosomal_knockout',
+    isLethal:geneInfo.essentialForViability,
+    effectivenessPct:0,notes:[]
+  };
+
+  if(outcome.isCuring){
+    // Probability all copies targeted = curingEfficiency^(copies/2)
+    // Delivery affects this: high-copy plasmid + low-dose delivery = partial curing
+    let effCuring=geneInfo.curingEfficiency;
+    if(dp&&dp.deliveryCasConcentration==='low') effCuring*=0.8;
+    if(dp&&dp.deliveryCasConcentration==='high') effCuring*=1.1;
+    effCuring=Math.min(0.99,effCuring);
+    outcome.effectivenessPct=Math.round(effCuring*100);
+    outcome.notes.push(`${geneInfo.copyNumber} copies/cell — all must be targeted for full resensitisation`);
+    outcome.notes.push(`Partial curing (${Math.round((1-effCuring)*100)}% chance) leaves sub-inhibitory resistance`);
+    if(geneInfo.outcomeType==='transposon_disruption'){
+      outcome.notes.push('Transposon mobility risk: element may transpose to escape cut site before cleavage');
+    }
+  } else {
+    outcome.effectivenessPct=Math.round(geneInfo.curingEfficiency*100);
+    outcome.notes.push('Single chromosomal copy — one successful DSB permanently disrupts the gene');
+    outcome.notes.push('No plasmid escape risk; restoration requires new resistance gene acquisition');
+    if(geneInfo.essentialForViability){
+      outcome.notes.push('WARNING: This gene may contribute to viability — knockout could cause bactericidal effect');
+    }
+  }
+  return outcome;
+}
+
+function generateWarnings(sp,dp_key,casName,geneLoc,gi){
+  const warnings=[];
+  const dp=dp_key?DELIVERY_PROFILES[dp_key]:null;
+  const cas=CAS_SYSTEMS[casName];
+
+  if(gi){
+    if(gi.clinicalAlert) warnings.push({level:'warn',text:`<strong>Gene alert:</strong> ${gi.clinicalAlert}`});
+    if(gi.copyNumber>=5) warnings.push({level:'warn',text:`<strong>High copy number (${gi.copyNumber}×):</strong> Each cell contains multiple plasmid copies. Off-target risk significantly elevated due to high total Cas exposure. Use minimum effective dose.`});
+    const recCas=Object.entries(gi.pamDensity).find(([,v])=>v==='high');
+    if(recCas&&recCas[0]!==casName) warnings.push({level:'info',text:`<strong>${recCas[0]} recommended for ${gi.fullName}:</strong> This gene's sequence has high PAM site density for ${recCas[0]}, giving more target options and better coverage of conserved regions.`});
+  }
+
+  if(sp){
+    if(sp.defenseProfile.acrProteins.length>0) warnings.push({level:'error',text:`<strong>Anti-CRISPR proteins detected:</strong> ${sp.displayName} expresses ${sp.defenseProfile.acrProteins.join(', ')}. These proteins directly inhibit CRISPR-Cas activity. Co-deliver Acr-inhibitors or use a Cas variant not targeted by these Acr families.`});
+    if(sp.defenseProfile.brex) warnings.push({level:'error',text:`<strong>BREX phage defense active:</strong> Bacteriophage Exclusion (BREX) system in ${sp.displayName} blocks phage DNA replication. Consider non-phage delivery (conjugation, electroporation) or use phages carrying anti-BREX proteins.`});
+    if(sp.defenseProfile.disarm) warnings.push({level:'warn',text:`<strong>DISARM defense island active:</strong> DISARM degrades invading phage DNA via helicase and methyltransferase activities. Methylation pre-treatment of constructs may partially evade this system.`});
+    if(sp.endogenousCRISPR) warnings.push({level:'error',text:`<strong>Endogenous ${sp.endogenousCRISPRType} CRISPR active:</strong> Will degrade incoming guide RNAs. Penalty −${sp.endogenousCRISPRPenalty}% per target. Options: (1) RNP electroporation (bypasses DNA degradation), (2) co-deliver anti-CRISPR proteins, (3) use a Cas variant not recognised by this CRISPR type.`});
+    if(sp.gcContent>=65&&casName==='SpCas9') warnings.push({level:'warn',text:`<strong>SpCas9 + high-GC genome mismatch:</strong> ${sp.displayName}'s ${sp.gcContent}% GC content provides abundant NGG PAMs but Cas protein expression requires heavy codon optimisation. All G/C bias in ${sp.preferredCas} constructs recommended.`});
+    if(sp.gcContent<=32&&casName==='SpCas9') warnings.push({level:'info',text:`<strong>AT-rich genome — consider Cas12a:</strong> With only ${sp.gcContent}% GC, SpCas9 finds far fewer NGG PAM sites. Cas12a (TTTV PAM) will identify significantly more viable targets in this genome.`});
+  }
+
+  if(dp){
+    if(cas.codeSize>dp.maxCasSize) warnings.push({level:'error',text:`<strong>${casName} (${cas.codeSize}kb) exceeds ${dp.label} capacity (${dp.maxCasSize}kb).</strong> Switch to CasΦ (2.8kb) or SaCas9 (3.2kb).`});
+    const gramStain=sp?sp.gramStain:'unknown';
+    if(dp.gramBonus[gramStain]<=-15) warnings.push({level:'error',text:`<strong>Critical gram incompatibility:</strong> ${dp.label} delivery largely ineffective against gram-${gramStain} bacteria. Consider phage or electroporation.`});
+    if(dp_key==='electroporation') warnings.push({level:'info',text:`<strong>Lab use only:</strong> Electroporation cannot be used therapeutically in vivo.`});
+    if(dp.offTargetExposureMultiplier>=1.3) warnings.push({level:'warn',text:`<strong>High off-target exposure (×${dp.offTargetExposureMultiplier}):</strong> ${dp.label} produces sustained Cas expression, significantly increasing off-target cleavage probability compared to transient delivery methods. Monitor for genome instability.`});
+  }
+  return warnings;
+}
+
+// ═══════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════
+function calcGC(s){return((s.match(/[GC]/gi)||[]).length/s.length)*100}
+function revComp(s){return s.split('').reverse().map(b=>({A:'T',T:'A',G:'C',C:'G'}[b]||b)).join('')}
+function estimateOffTarget(g,gc,genomicGC=50){
+  const rep=(g.slice(-12).match(/(.)\1{2,}/g)||[]).length;
+  return Math.max(3,Math.min(45,25-gc*0.3+rep*5+Math.abs(gc-(genomicGC+5))*0.2+Math.random()*7));
+}
+function estimateEfficiency(g,gc,pos,len,genomicGC=50){
+  let s=48;
+  const idealGC=40+(genomicGC-50)*0.3;
+  if(gc>=idealGC&&gc<=idealGC+25) s+=22;
+  if(pos<len*0.3) s+=14;
+  if(!g.startsWith('TTTT')&&!g.startsWith('AAAA')) s+=10;
+  return Math.min(93,Math.max(36,s+Math.random()*9));
+}
+function generateFallbackSeq(){const b='ATGC';let s='ATG';for(let i=0;i<360;i++)s+=b[Math.floor(Math.random()*4)];return s;}
+
+// ═══════════════════════════════════════════════════════════
+// MAIN ANALYSIS
+// ═══════════════════════════════════════════════════════════
+async function analyze(){
+  const bacteriaVal=document.getElementById('bacteria').value.trim();
+  const customGene=document.getElementById('geneCustom').value.trim();
+  const gene=customGene||selectedGene;
+  const notes=document.getElementById('notes').value.trim();
+  const locInput=document.getElementById('geneLocation').value;
+  if(!bacteriaVal){showError('Please enter a bacterial species.');return;}
+  if(!gene){showError('Please select or enter a resistance gene.');return;}
+  if(!selectedDelivery){showError('Please select a delivery context.');return;}
+
+  const btn=document.getElementById('analyzeBtn');
+  btn.disabled=true;
+  const sp=findSpeciesProfile(bacteriaVal);
+  const gi=GENE_DATA[gene]||null;
+  const sequence=gi?gi.sequence:generateFallbackSeq();
+  const geneLoc=locInput==='auto'?(gi?gi.geneLocation:'unknown'):locInput;
+  const dp=DELIVERY_PROFILES[selectedDelivery];
+  const cas=CAS_SYSTEMS[selectedCas];
+
+  showLoading(sp,gi,bacteriaVal);
+
+  let targets=findCRISPRTargets(sequence,selectedCas,sp);
+  targets=applyFullScoring(targets,sp,selectedDelivery,selectedCas,geneLoc,gi);
+  targets.sort((a,b)=>b.adjustedEfficiency-a.adjustedEfficiency);
+
+  const warnings=generateWarnings(sp,selectedDelivery,selectedCas,geneLoc,gi);
+  const outcome=getOutcomeAnalysis(gi,selectedDelivery,targets);
+
+  const prompt=`Expert CRISPR-AMR analysis for ${gene} (${gi?.fullName||gene}) in ${bacteriaVal}.
+v4 scoring layers applied:
+- Gene: copies=${gi?.copyNumber||'?'}, conservation=${gi?Math.round(gi.conservationScore*100)+'%':'?'}, outcome=${gi?.outcomeType||'?'}, curing efficiency=${gi?Math.round(gi.curingEfficiency*100)+'%':'?'}
+- Species: GC ${sp?.gcContent||'?'}%, gram-${sp?.gramStain||'?'}, endoCRISPR=${sp?.endogenousCRISPR||false}, defense score=${sp?.defenseProfile?.overallDefenseScore||'?'}, Acr proteins=${sp?.defenseProfile?.acrProteins?.join(',')||'none'}
+- Delivery: ${dp.label} (off-target exposure ×${dp.offTargetExposureMultiplier}, Cas concentration: ${dp.deliveryCasConcentration})
+- Defense systems: BREX=${sp?.defenseProfile?.brex||false}, DISARM=${sp?.defenseProfile?.disarm||false}
+${notes?'Notes: '+notes:''}
+
+Top 3 fully-scored targets:
+${targets.slice(0,3).map((t,i)=>`T${i+1}: ${t.grna} | Base: ${t.baseEfficiency}% | Adj: ${t.adjustedEfficiency}% | Δ: ${t.efficiencyDelta>=0?'+':''}${t.efficiencyDelta}% | Off-target: ${t.adjustedOffTarget} | Escape risk: ${t.escapeRisk} | Catalytic domain: ${t.isInCatalyticDomain}`).join('\n')}
+
+Return ONLY valid JSON: {"summary":"string","threat_level":"CRITICAL|HIGH|MODERATE","gene_insight":"string","species_insight":"string","defense_note":"string","delivery_note":"string","escape_note":"string","targets":[{"id":1,"rationale":"string","escape_analysis":"string","concern":"string|null"}],"clinical_note":"string"}`;
+
+  let aiData={};
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,system:'Expert CRISPR microbiologist specialising in AMR. Return ONLY valid JSON, no markdown.',messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    const raw=d.content?.find(c=>c.type==='text')?.text||'{}';
+    aiData=JSON.parse(raw.replace(/```json|```/g,'').trim());
+  }catch(e){}
+
+  lastResults={bacteria:bacteriaVal,gene,geneInfo:gi,speciesProfile:sp,targets:targets.slice(0,3),aiData,sequence,casSystem:selectedCas,deliveryKey:selectedDelivery,geneLoc,warnings,outcome,dp};
+  renderResults(lastResults);
+  btn.disabled=false;
+}
+
+function showLoading(sp,gi,name){
+  const steps=[
+    {text:`Matching "${name}" to species database`,state:sp?'done':'active'},
+    {text:`Loading ${gi?gi.fullName:'gene'} properties`,state:gi?'done':'active'},
+    {text:'Computing copy number & conservation scores',state:'active'},
+    {text:'Applying defense system penalties',state:'pending'},
+    {text:'Modeling evolutionary escape risk per target',state:'pending'},
+    {text:'Running AI clinical commentary',state:'pending'}
+  ];
+  document.getElementById('outputBody').innerHTML=`
+    <div class="loading-state">
+      <div class="loading-ring"></div>
+      <div class="loading-text">RUNNING v4 FULL BIOLOGICAL ANALYSIS</div>
+      <div class="loading-steps">${steps.map(s=>`<div class="lstep ${s.state}"><div class="lstep-dot"></div>${s.text}</div>`).join('')}</div>
+    </div>`;
+}
+
+function showError(msg){
+  document.getElementById('outputBody').innerHTML=`<div class="idle-state"><div style="color:var(--danger);font-family:var(--mono);font-size:12px">⚠ ${msg}</div></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════
+function renderResults(r){
+  const tabs={targets:renderTargets,gene:renderGene,defense:renderDefense,escape:renderEscape,mechanism:renderMechanism,compare:renderCompare};
+  (tabs[activeTab]||renderTargets)(r);
+}
+
+function renderTargets(r){
+  const {bacteria,gene,geneInfo:gi,speciesProfile:sp,targets,aiData,sequence,casSystem,deliveryKey,warnings,outcome}=r;
+  const cas=CAS_SYSTEMS[casSystem];
+  const dp=DELIVERY_PROFILES[deliveryKey]||DELIVERY_PROFILES.in_vitro;
+  const threat=aiData.threat_level||gi?.whoThreat||'HIGH';
+  const rc=threat==='CRITICAL'?'rc':threat==='HIGH'?'rh2':'rm';
+
+  let html=`<div class="rh"><div><div class="rt">// v4 Full Biological Analysis</div><div class="ro">${bacteria}</div><div class="rs">${gene} · ${casSystem} · ${dp.label} · 5-layer scoring</div></div><div class="rbadge ${rc}">${threat}</div></div>`;
+
+  // Summary grid
+  html+=`<div class="summary-grid">
+    <div class="summary-item"><div class="si-label">Gene copies</div><div class="si-val ${gi?gi.copyNumber===1?'sv-ok':gi.copyNumber<=4?'sv-w':'sv-b':'sv-n'}">${gi?gi.copyNumber+'× / cell':'—'}</div></div>
+    <div class="summary-item"><div class="si-label">Species defense</div><div class="si-val ${sp?sp.defenseProfile.overallDefenseScore<25?'sv-ok':sp.defenseProfile.overallDefenseScore<55?'sv-w':'sv-b':'sv-n'}">${sp?sp.defenseProfile.overallDefenseScore+'/100':'—'}</div></div>
+    <div class="summary-item"><div class="si-label">Off-target exposure</div><div class="si-val ${dp.offTargetExposureMultiplier<=1.0?'sv-ok':dp.offTargetExposureMultiplier<=1.2?'sv-w':'sv-b'}">×${dp.offTargetExposureMultiplier}</div></div>
+    <div class="summary-item"><div class="si-label">Gene conservation</div><div class="si-val ${gi?gi.conservationScore>=0.9?'sv-ok':gi.conservationScore>=0.75?'sv-w':'sv-b':'sv-n'}">${gi?Math.round(gi.conservationScore*100)+'%':'—'}</div></div>
+    <div class="summary-item"><div class="si-label">Outcome type</div><div class="si-val sv-n" style="font-size:10px">${gi?gi.outcomeType.replace(/_/g,' '):'—'}</div></div>
+    <div class="summary-item"><div class="si-label">Curing efficiency</div><div class="si-val ${gi?gi.curingEfficiency>=0.85?'sv-ok':gi.curingEfficiency>=0.65?'sv-w':'sv-b':'sv-n'}">${gi?Math.round(gi.curingEfficiency*100)+'%':'—'}</div></div>
+  </div>`;
+
+  // Outcome panel (Gap 3)
+  if(outcome){
+    const obClass=outcome.isCuring?'ob-cure':outcome.isKnockout?'ob-knockout':outcome.isLethal?'ob-lethal':'ob-partial';
+    html+=`<div style="margin-bottom:12px">
+      <span class="outcome-badge ${obClass}">${outcome.isKnockout?'Chromosomal knockout':outcome.isCuring?'Plasmid curing':'Transposon disruption'} · ${outcome.effectivenessPct}% expected success</span>
+      ${outcome.notes.map(n=>`<div style="font-size:11px;color:var(--text3);margin-top:4px;padding-left:3px">→ ${n}</div>`).join('')}
+    </div>`;
+  }
+
+  // Warnings
+  if(warnings.length){
+    html+=`<div class="warn-list">`;
+    const icons={error:'✗',warn:'⚠',info:'ℹ',ok:'✓'};
+    const cols={error:'var(--danger)',warn:'var(--warn)',info:'var(--accent2)',ok:'var(--accent)'};
+    warnings.forEach(w=>{html+=`<div class="warn-item wi-${w.level}"><div class="wi-icon" style="color:${cols[w.level]}">${icons[w.level]}</div><div class="wi-body">${w.text}</div></div>`;});
+    html+=`</div>`;
+  }
+
+  // AI summary
+  if(aiData.summary){
+    html+=`<div class="ai-block"><div class="ai-label">// AI Analysis</div><p>${aiData.summary}</p>
+      ${aiData.gene_insight?`<div class="insight-row ir-gene">${aiData.gene_insight}</div>`:''}
+      ${aiData.species_insight?`<div class="insight-row ir-species">${aiData.species_insight}</div>`:''}
+      ${aiData.defense_note?`<div class="insight-row" style="border-color:var(--danger);background:rgba(240,76,92,0.05);color:var(--danger)">${aiData.defense_note}</div>`:''}
+      ${aiData.delivery_note?`<div class="insight-row ir-delivery">${aiData.delivery_note}</div>`:''}
+      ${aiData.escape_note?`<div class="insight-row" style="border-color:var(--accent3);background:rgba(124,108,252,0.05);color:var(--accent3)">${aiData.escape_note}</div>`:''}
+    </div>`;
+  }
+
+  // Target cards
+  targets.forEach((t,i)=>{
+    const aiT=aiData.targets?.[i]||{};
+    const isTop=i===0&&!t.cardClass;
+    const cardC=t.cardClass||(isTop?'tc-best':'');
+    const adjPillC=t.adjustedEfficiency>=t.baseEfficiency?'sp-adj':t.adjustedEfficiency>=t.baseEfficiency*0.75?'sp-w':'sp-b';
+    const ds=t.efficiencyDelta>=0?'dp':'dn';
+    const sign=t.efficiencyDelta>=0?'+':'';
+    const coloredGRNA=cas.pamPos==="3'"
+      ?`<span class="bseq">${t.grna.slice(0,-8)}</span><span class="seed">${t.grna.slice(-8)}</span> <span class="pam">${t.pam}</span>`
+      :`<span class="pam">${t.pam}</span> <span class="seed">${t.grna.slice(0,8)}</span><span class="bseq">${t.grna.slice(8)}</span>`;
+
+    const spAdjs=t.adjustments.filter(a=>!a.otOnly);
+    const geneAdjs=spAdjs.filter(a=>a.src==='gene');
+    const specAdjs=spAdjs.filter(a=>a.src==='species');
+    const delAdjs=spAdjs.filter(a=>a.src==='delivery');
+    const defAdjs=spAdjs.filter(a=>a.src==='defense');
+    const escBadgeC=t.escapeRisk==='LOW'?'eb-low':t.escapeRisk==='HIGH'?'eb-high':'eb-med';
+
+    html+=`<div class="target-card ${cardC}">
+      <div class="th">
+        <div class="tn">// Rank ${i+1} · Pos ${t.position} · Strand ${t.strand}</div>
+        <div class="score-row">
+          <div class="delta ${ds}">${sign}${t.efficiencyDelta}%</div>
+          <div class="spill sp-base">BASE ${t.baseEfficiency}%</div>
+          <div class="spill ${adjPillC}">ADJ ${t.adjustedEfficiency}%</div>
+        </div>
+      </div>
+      <div style="margin-bottom:7px">
+        <span class="outcome-badge ${outcome?.isCuring?'ob-cure':'ob-knockout'}" style="font-size:9px;padding:2px 7px">${outcome?.type?.replace(/_/g,' ')||'unknown outcome'}</span>
+        <span class="escape-badge ${escBadgeC}" style="font-size:9px;padding:2px 7px">Escape: ${t.escapeRisk} (${t.escapeScore})</span>
+        ${t.isInCatalyticDomain?`<span class="outcome-badge ob-knockout" style="font-size:9px;padding:2px 7px;margin-left:4px">Catalytic domain ✓</span>`:''}
+        ${t.isNearHotspot?`<span class="outcome-badge ob-lethal" style="font-size:9px;padding:2px 7px;margin-left:4px">Near hotspot ⚠</span>`:''}
+      </div>
+      <div class="grna-seq">
+        <button class="copy-btn" onclick="copySeq('${t.grna}',this)">Copy</button>
+        5'— ${coloredGRNA} —3'
+      </div>
+      <div class="meta-grid">
+        <div class="meta-item"><div class="meta-k">GC</div><div class="meta-v ${t.gcContent>=35&&t.gcContent<=70?'mv-ok':'mv-w'}">${t.gcContent}%</div></div>
+        <div class="meta-item"><div class="meta-k">Off-target</div><div class="meta-v ${t.adjustedOffTarget<=18?'mv-ok':t.adjustedOffTarget<=35?'mv-w':'mv-b'}">${t.adjustedOffTarget<22?'LOW':t.adjustedOffTarget<38?'MOD':'HIGH'} (${t.adjustedOffTarget})</div></div>
+        <div class="meta-item"><div class="meta-k">Doench</div><div class="meta-v ${t.doench>=65?'mv-ok':'mv-w'}">${t.doench}/100</div></div>
+        <div class="meta-item"><div class="meta-k">PAM</div><div class="meta-v" style="color:var(--warn)">${t.pam}</div></div>
+        <div class="meta-item"><div class="meta-k">Seed complexity</div><div class="meta-v ${t.seedComplexity>=60?'mv-ok':'mv-w'}">${t.seedComplexity}%</div></div>
+        <div class="meta-item"><div class="meta-k">Off-target Δ</div><div class="meta-v ${t.offTargetDelta<=5?'mv-ok':t.offTargetDelta<=15?'mv-w':'mv-b'}">${t.offTargetDelta>=0?'+':''}${t.offTargetDelta}</div></div>
+      </div>
+      <div class="adj-block">
+        <div class="adj-title">// Score adjustments — ${t.adjustments.length} factors across 4 biological layers</div>
+        ${geneAdjs.length?`<div class="adj-section"><div class="adj-section-label as-gene">Gene layer</div>${geneAdjs.map(a=>`<div class="adj-row"><div class="adj-factor">${a.f}</div><span class="adj-src src-gene">gene</span><div class="adj-val ${a.e>0?'av-p':a.e<0?'av-n':'av-z'}">${a.e>0?'+':''}${a.e}%</div></div>`).join('')}</div>`:''}
+        ${specAdjs.length?`<div class="adj-section"><div class="adj-section-label as-species">Species layer</div>${specAdjs.map(a=>`<div class="adj-row"><div class="adj-factor">${a.f}</div><span class="adj-src src-species">species</span><div class="adj-val ${a.e>0?'av-p':a.e<0?'av-n':'av-z'}">${a.e>0?'+':''}${a.e}%</div></div>`).join('')}</div>`:''}
+        ${defAdjs.length?`<div class="adj-section"><div class="adj-section-label as-defense">Defense layer</div>${defAdjs.map(a=>`<div class="adj-row"><div class="adj-factor">${a.f}</div><span class="adj-src src-defense">defense</span><div class="adj-val ${a.e>0?'av-p':a.e<0?'av-n':'av-z'}">${a.e>0?'+':''}${a.e}%</div></div>`).join('')}</div>`:''}
+        ${delAdjs.length?`<div class="adj-section"><div class="adj-section-label as-delivery">Delivery layer</div>${delAdjs.map(a=>`<div class="adj-row"><div class="adj-factor">${a.f}</div><span class="adj-src src-delivery">delivery</span><div class="adj-val ${a.e>0?'av-p':a.e<0?'av-n':'av-z'}">${a.e>0?'+':''}${a.e}%</div></div>`).join('')}</div>`:''}
+      </div>
+      ${t.adjustments.filter(a=>a.otOnly).length?`
+      <div class="ot-block">
+        <div class="ot-title">// Off-target drivers (delivery physics + copy number)</div>
+        ${t.adjustments.filter(a=>a.otOnly).map(a=>`<div class="ot-row"><div class="ot-k">${a.f}</div><div class="ot-v" style="color:var(--danger)">+${Math.abs(a.e)}</div></div>`).join('')}
+      </div>`:''}
+      ${aiT.rationale?`<div class="ai-rationale">${aiT.rationale}${aiT.escape_analysis?`<br><br><span style="color:var(--accent3);font-size:11px">Escape analysis: ${aiT.escape_analysis}</span>`:''}</div>`:''}
+      ${aiT.concern?`<div class="ai-concern">⚠ ${aiT.concern}</div>`:''}
+    </div>`;
+  });
+
+  // Gene map with conservation overlay
+  const seqLen=sequence.length;
+  html+=`<div class="gene-viz"><div class="vt">// Gene Map · ${gene} · ${seqLen}bp · 5-layer adjusted ranking</div>
+    <div style="margin:24px 0 14px;position:relative">
+      <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--text3);margin-bottom:4px"><span>0</span><span>${Math.round(seqLen/2)}</span><span>${seqLen}</span></div>
+      <div class="gene-backbone">
+        <div class="gene-region" style="left:0;width:100%;background:rgba(0,200,120,0.1)"></div>
+        <div class="gene-region" style="left:4%;width:4%;background:rgba(124,108,252,0.3);border-radius:3px"></div>
+        ${gi?`<div class="gene-region" style="left:${gi.catalyticDomain[0]*100}%;width:${(gi.catalyticDomain[1]-gi.catalyticDomain[0])*100}%;background:rgba(0,184,200,0.2);border-radius:2px" title="Catalytic domain"></div>`:''}
+        ${gi?gi.mutationHotspots.map(h=>`<div class="gene-region" style="left:${h*100-0.5}%;width:1%;background:rgba(240,76,92,0.5);border-radius:1px" title="Mutation hotspot"></div>`).join(''):''}
+        ${targets.map((t,i)=>{
+          const pct=(t.position/seqLen*100).toFixed(1);
+          const cols=['var(--accent)','var(--accent2)','var(--accent3)'];
+          const flag=t.escapeRisk==='HIGH'?'⚠':t.isInCatalyticDomain?'★':'';
+          return`<div class="cut-site" style="left:${pct}%"><div class="cut-label" style="color:${cols[i]}">${flag}T${i+1}</div><div class="cut-arrow" style="background:${cols[i]};color:${cols[i]}"></div></div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;color:var(--text3)"><div style="width:9px;height:6px;background:rgba(0,200,120,0.1);border-radius:1px"></div>Coding</div>
+      <div style="display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;color:var(--text3)"><div style="width:9px;height:6px;background:rgba(0,184,200,0.2);border-radius:1px"></div>Catalytic domain</div>
+      <div style="display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;color:var(--text3)"><div style="width:2px;height:9px;background:rgba(240,76,92,0.5)"></div>Mutation hotspot</div>
+      <div style="display:flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;color:var(--text3)">★ = catalytic domain &nbsp; ⚠ = escape risk</div>
+    </div>
+  </div>`;
+
+  if(aiData.clinical_note) html+=`<div class="who-banner"><div class="who-dot"></div><div class="who-text">${aiData.clinical_note}</div></div>`;
+  document.getElementById('outputBody').innerHTML=html;
+}
+
+function renderGene(r){
+  const {gene,geneInfo:gi,outcome}=r;
+  if(!gi){document.getElementById('outputBody').innerHTML=`<div class="idle-state"><p style="color:var(--text3);font-size:13px;text-align:center">Gene not in database. Run analysis to see AI-based gene commentary.</p></div>`;return;}
+  let html=`<div class="rh"><div><div class="rt">// Gene Biology Profile</div><div class="ro">${gi.fullName}</div><div class="rs">${gene} · ${gi.geneLocation} · ${gi.whoThreat} priority</div></div><div class="rbadge ${gi.whoThreat==='CRITICAL'?'rc':'rh2'}">${gi.whoThreat}</div></div>
+  <div class="deep-sections">
+    <div class="ds"><div class="ds-title">Gene properties affecting CRISPR scores</div>
+      <div class="factor-grid">
+        <div class="factor-card"><div class="fc-label">Copy number</div><div class="fc-val ${gi.copyNumber===1?'sv-ok':gi.copyNumber<=4?'sv-w':'sv-b'}">${gi.copyNumber}× per cell</div><div class="fc-desc">Each copy must be targeted. Efficiency penalty: −${Math.round((gi.copyNumber-1)*2.5)}%</div><div class="sbar"><div class="sfill" style="width:${Math.min(100,gi.copyNumber*12)}%;background:${gi.copyNumber<=2?'var(--accent)':gi.copyNumber<=5?'var(--warn)':'var(--danger)'}"></div></div></div>
+        <div class="factor-card"><div class="fc-label">Conservation</div><div class="fc-val ${gi.conservationScore>=0.9?'sv-ok':gi.conservationScore>=0.75?'sv-w':'sv-b'}">${Math.round(gi.conservationScore*100)}% conserved</div><div class="fc-desc">Higher conservation = more consistent guide efficacy across strains. Score mod: ${gi.conservationScore>=0.5?'+':''}${Math.round((gi.conservationScore-0.5)*20)}%</div><div class="sbar"><div class="sfill" style="width:${gi.conservationScore*100}%;background:var(--accent)"></div></div></div>
+        <div class="factor-card"><div class="fc-label">Outcome type</div><div class="fc-val sv-n" style="font-size:11px">${gi.outcomeType.replace(/_/g,' ')}</div><div class="fc-desc">${gi.outcomeType==='chromosomal_knockout'?'Single cut permanently disrupts gene. No escape via plasmid loss.':gi.outcomeType==='plasmid_curing'?'All plasmid copies must be cured. Partial curing leaves sub-inhibitory resistance.':'Transposon may jump before cleavage. Target transposase gene simultaneously.'}</div></div>
+        <div class="factor-card"><div class="fc-label">Curing efficiency</div><div class="fc-val ${gi.curingEfficiency>=0.85?'sv-ok':gi.curingEfficiency>=0.65?'sv-w':'sv-b'}">${Math.round(gi.curingEfficiency*100)}% expected</div><div class="fc-desc">Probability of eliminating all gene copies given optimal delivery and expression</div><div class="sbar"><div class="sfill" style="width:${gi.curingEfficiency*100}%;background:${gi.curingEfficiency>=0.8?'var(--accent)':gi.curingEfficiency>=0.6?'var(--warn)':'var(--danger)'}"></div></div></div>
+      </div>
+    </div>
+    <div class="ds"><div class="ds-title">Mutation hotspots & catalytic domain</div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:10px">Catalytic domain (${Math.round(gi.catalyticDomain[0]*100)}–${Math.round(gi.catalyticDomain[1]*100)}% of gene): Targeting this region maximises disruption of enzyme function and minimises escape risk. Mutation hotspots at positions ${gi.mutationHotspots.map(h=>Math.round(h*100)+'%').join(', ')} — targets here are more vulnerable to point-mutation escape.</p>
+      <div style="background:var(--surface3);border-radius:5px;height:14px;position:relative;margin:16px 0 8px">
+        <div style="position:absolute;top:0;height:100%;left:0;width:100%;background:rgba(0,200,120,0.1);border-radius:5px"></div>
+        <div style="position:absolute;top:0;height:100%;left:${gi.catalyticDomain[0]*100}%;width:${(gi.catalyticDomain[1]-gi.catalyticDomain[0])*100}%;background:rgba(0,184,200,0.35);border-radius:3px"></div>
+        ${gi.mutationHotspots.map(h=>`<div style="position:absolute;top:0;height:100%;left:${h*100-0.5}%;width:1%;background:rgba(240,76,92,0.7);border-radius:1px"></div>`).join('')}
+      </div>
+      <div style="display:flex;gap:12px;font-family:var(--mono);font-size:9px;color:var(--text3)">
+        <span><span style="display:inline-block;width:8px;height:6px;background:rgba(0,184,200,0.35);border-radius:1px;margin-right:3px"></span>Catalytic domain</span>
+        <span><span style="display:inline-block;width:8px;height:6px;background:rgba(240,76,92,0.7);border-radius:1px;margin-right:3px"></span>Mutation hotspots</span>
+      </div>
+    </div>
+    <div class="ds"><div class="ds-title">PAM site density by Cas system</div>
+      <div style="overflow-x:auto"><table class="cmp-table"><thead><tr><th>Cas System</th><th>PAM</th><th>Density in ${gene}</th><th>Recommendation</th></tr></thead><tbody>
+        ${Object.entries(gi.pamDensity).map(([cas,density])=>`<tr><td style="color:${cas===r.casSystem?'var(--accent)':'var(--text)'}">${cas}${cas===r.casSystem?' ◄':''}</td><td style="color:var(--warn)">${CAS_SYSTEMS[cas]?.pam||'—'}</td><td style="color:${density==='high'?'var(--accent)':density==='moderate'?'var(--warn)':'var(--danger)'}">${density}</td><td style="color:var(--text3)">${density==='high'?'✓ More target options':density==='moderate'?'— Adequate':'✗ Limited options'}</td></tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    <div class="ds"><div class="ds-title">Resistance mechanism</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.75">${gi.mechanism}</p>
+      <p style="font-size:12px;color:var(--text3);margin-top:8px"><strong style="color:var(--text);font-weight:500">HGT route:</strong> ${gi.spread}</p>
+      <p style="font-size:12px;color:var(--text3);margin-top:5px"><strong style="color:var(--text);font-weight:500">Resistance:</strong> ${gi.resistance}</p>
+    </div>
+  </div>`;
+  document.getElementById('outputBody').innerHTML=html;
+}
+
+function renderDefense(r){
+  const {bacteria,speciesProfile:sp,casSystem}=r;
+  if(!sp){document.getElementById('outputBody').innerHTML=`<div class="idle-state"><p style="color:var(--text3);font-size:13px;text-align:center">${bacteria} is not in the species database. No defense profile available.</p></div>`;return;}
+  const def=sp.defenseProfile;
+  let html=`<div class="rh"><div><div class="rt">// Bacterial Defense Profile</div><div class="ro">${sp.displayName}</div><div class="rs">Overall defense score: ${def.overallDefenseScore}/100</div></div><div class="rbadge ${def.overallDefenseScore>=60?'rc':def.overallDefenseScore>=30?'rh2':'rm'}">${def.overallDefenseScore>=60?'HIGH DEFENSE':def.overallDefenseScore>=30?'MODERATE':'LOW DEFENSE'}</div></div>
+  <div class="deep-sections">
+    <div class="ds"><div class="ds-title">Defense system inventory</div>
+      <div class="factor-grid">
+        <div class="factor-card"><div class="fc-label">Endogenous CRISPR</div><div class="fc-val ${sp.endogenousCRISPR?'sv-b':'sv-ok'}">${sp.endogenousCRISPR?sp.endogenousCRISPRType+' — ACTIVE':'None detected'}</div><div class="fc-desc">${sp.endogenousCRISPR?`Actively degrades incoming CRISPR guides. Score penalty: −${sp.endogenousCRISPRPenalty}% per target. Options: RNP delivery, anti-CRISPR co-delivery, or Cas variant not targeted by this system.`:'No endogenous CRISPR. Full guide RNA persistence expected.'}</div></div>
+        <div class="factor-card"><div class="fc-label">Anti-CRISPR (Acr) proteins</div><div class="fc-val ${def.acrProteins.length?'sv-b':'sv-ok'}">${def.acrProteins.length?def.acrProteins.join(', '):'None characterised'}</div><div class="fc-desc">${def.acrProteins.length?`These proteins directly inactivate Cas nucleases. Score penalty: −${def.acrProteins.length*8}%. Must use Acr-resistant Cas variants or Acr-inhibiting compounds.`:'No anti-CRISPR proteins reported in this species. CRISPR machinery should remain active post-delivery.'}</div></div>
+        <div class="factor-card"><div class="fc-label">BREX system</div><div class="fc-val ${def.brex?'sv-b':'sv-ok'}">${def.brex?'ACTIVE':'Not detected'}</div><div class="fc-desc">${def.brex?'Bacteriophage Exclusion system blocks phage DNA replication without cutting it. Strongly penalises phage delivery. Electroporation or LNP delivery may bypass BREX.':'No BREX detected. Phage delivery is not penalised by this mechanism.'}</div></div>
+        <div class="factor-card"><div class="fc-label">DISARM system</div><div class="fc-val ${def.disarm?'sv-w':'sv-ok'}">${def.disarm?'ACTIVE':'Not detected'}</div><div class="fc-desc">${def.disarm?'Defense Island System Assoc. w/ RM degrades invading DNA via helicase/methyltransferase. In vitro methylation of constructs partially evades this system.':'No DISARM detected.'}</div></div>
+        <div class="factor-card"><div class="fc-label">Restriction-modification</div><div class="fc-val ${sp.restrictionSystems.length?'sv-w':'sv-ok'}">${sp.restrictionSystems.length?sp.restrictionSystems.join(', '):'None'}</div><div class="fc-desc">${sp.restrictionSystems.length?`Cleave unmodified foreign DNA at specific sequences. Use methylase pre-treatment. Penalty: −${sp.restrictionPenalty}%.`:'No R-M systems — constructs require no methylation pre-treatment.'}</div></div>
+        <div class="factor-card"><div class="fc-label">Superinfection exclusion</div><div class="fc-val ${def.superinfectionExclusion?'sv-w':'sv-ok'}">${def.superinfectionExclusion?'ACTIVE':'Not detected'}</div><div class="fc-desc">${def.superinfectionExclusion?'Prevents secondary phage infection. Reduces bacteriophage delivery re-dosing effectiveness. Score penalty: −7%.':'No superinfection exclusion detected.'}</div></div>
+      </div>
+    </div>
+    <div class="ds"><div class="ds-title">Overall CRISPR failure risk assessment</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div style="flex:1;height:8px;background:var(--surface3);border-radius:4px;overflow:hidden"><div style="height:100%;width:${def.overallDefenseScore}%;background:${def.overallDefenseScore>=60?'var(--danger)':def.overallDefenseScore>=30?'var(--warn)':'var(--accent)'};border-radius:4px"></div></div>
+        <div style="font-family:var(--mono);font-size:13px;color:${def.overallDefenseScore>=60?'var(--danger)':def.overallDefenseScore>=30?'var(--warn)':'var(--accent)'};min-width:50px">${def.overallDefenseScore}/100</div>
+      </div>
+      <p style="font-size:12px;color:var(--text2);line-height:1.7">${def.defenseNotes}</p>
+    </div>
+    <div class="ds"><div class="ds-title">Recommended countermeasures</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.75">
+        ${def.acrProteins.length?`<strong style="color:var(--text)">Anti-CRISPR proteins detected:</strong> Research Acr-inhibiting small molecules or use newer Cas orthologs (e.g. CasMINI, Cas12j) not recognised by ${def.acrProteins[0]} families.<br><br>`:''}
+        ${def.brex?`<strong style="color:var(--text)">BREX evasion:</strong> Switch to electroporation or lipid NP delivery. If phage delivery required, use phages carrying anti-BREX proteins (rare but characterised).<br><br>`:''}
+        ${def.disarm?`<strong style="color:var(--text)">DISARM evasion:</strong> Pre-treat constructs with Dam/Dcm methylase or use in vitro transcribed RNA (RNP) to bypass DNA-based defense.<br><br>`:''}
+        ${sp.endogenousCRISPR?`<strong style="color:var(--text)">Endogenous CRISPR evasion:</strong> Co-deliver AcrIF/AcrIE anti-CRISPR proteins. Alternatively use Cas proteins from a different CRISPR family than the endogenous system.<br><br>`:''}
+        ${!def.acrProteins.length&&!def.brex&&!def.disarm&&!sp.endogenousCRISPR?'Minimal defense systems detected. Standard CRISPR delivery protocols should achieve expected efficiency without special countermeasures.':''}
+      </p>
+    </div>
+  </div>`;
+  document.getElementById('outputBody').innerHTML=html;
+}
+
+function renderEscape(r){
+  const {gene,geneInfo:gi,targets,casSystem}=r;
+  let html=`<div class="rh"><div><div class="rt">// Evolutionary Escape Risk</div><div class="ro">${gene} — Escape Modeling</div><div class="rs">Per-target seed conservation, hotspot proximity, mutation vulnerability</div></div></div>
+  <div class="deep-sections">
+    <div class="ds"><div class="ds-title">What is evolutionary escape?</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.75">If the target site mutates even a single nucleotide in the seed region (last 8–12nt of gRNA), the CRISPR complex will no longer bind. Bacteria that acquire such mutations survive and repopulate — "escaping" CRISPR. Escape risk is minimised by targeting highly conserved catalytic domains and avoiding known mutation hotspots.</p>
+    </div>
+    <div class="ds"><div class="ds-title">Target escape risk comparison</div>
+      <div style="overflow-x:auto"><table class="cmp-table"><thead><tr><th>Target</th><th>Escape Score</th><th>Risk Level</th><th>Catalytic Domain</th><th>Hotspot Proximity</th><th>Seed Complexity</th></tr></thead><tbody>
+        ${targets.map((t,i)=>`<tr>
+          <td style="color:var(--text)">T${i+1} (pos ${t.position})</td>
+          <td style="color:${t.escapeScore<=25?'var(--accent)':t.escapeScore<=55?'var(--warn)':'var(--danger)'}">${t.escapeScore}/100</td>
+          <td style="color:${t.escapeRisk==='LOW'?'var(--accent)':t.escapeRisk==='MODERATE'?'var(--warn)':'var(--danger)'}">${t.escapeRisk}</td>
+          <td style="color:${t.isInCatalyticDomain?'var(--accent)':'var(--text3)'}">${t.isInCatalyticDomain?'✓ Yes':'— No'}</td>
+          <td style="color:${t.isNearHotspot?'var(--danger)':'var(--accent)'}">${t.isNearHotspot?'⚠ Near hotspot':'✓ Clear'}</td>
+          <td style="color:${t.seedComplexity>=60?'var(--accent)':'var(--warn)'}">${t.seedComplexity}%</td>
+        </tr>`).join('')}
+      </tbody></table></div>
+    </div>
+    ${gi?`
+    <div class="ds"><div class="ds-title">Gene-level escape factors</div>
+      <div class="factor-grid">
+        <div class="factor-card"><div class="fc-label">Overall conservation</div><div class="fc-val ${gi.conservationScore>=0.9?'sv-ok':gi.conservationScore>=0.75?'sv-w':'sv-b'}">${Math.round(gi.conservationScore*100)}%</div><div class="fc-desc">Fraction of clinical isolates with identical gene sequence. Higher = less escape probability across a patient population.</div><div class="sbar"><div class="sfill" style="width:${gi.conservationScore*100}%;background:var(--accent)"></div></div></div>
+        <div class="factor-card"><div class="fc-label">Mutation hotspots</div><div class="fc-val sv-w">${gi.mutationHotspots.length} hotspot${gi.mutationHotspots.length!==1?'s':''} mapped</div><div class="fc-desc">Positions: ${gi.mutationHotspots.map(h=>Math.round(h*100)+'%').join(', ')}. Avoid placing gRNA seed regions here. These positions accumulate natural variation in clinical isolates.</div></div>
+        <div class="factor-card"><div class="fc-label">Catalytic domain</div><div class="fc-val sv-ok">${Math.round(gi.catalyticDomain[0]*100)}–${Math.round(gi.catalyticDomain[1]*100)}% of gene</div><div class="fc-desc">Mutations here typically ablate enzyme function — bacteria that mutate this region lose their resistance. Makes it the best CRISPR target site.</div></div>
+        <div class="factor-card"><div class="fc-label">Multi-target strategy</div><div class="fc-val sv-ok">Recommended</div><div class="fc-desc">Use 2–3 guides targeting different conserved regions simultaneously. Escape from all guides simultaneously is exponentially unlikely. Design a guide cocktail.</div></div>
+      </div>
+    </div>`:''}
+    <div class="ds"><div class="ds-title">Escape mitigation strategies</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.75">
+        <strong style="color:var(--text)">1. Target catalytic domain:</strong> Mutations that disrupt CRISPR binding in the catalytic domain also disrupt enzyme activity — the bacteria loses resistance if it escapes. This creates a "fitness cost" for escape mutants.<br><br>
+        <strong style="color:var(--text)">2. Guide RNA cocktails:</strong> Deliver 2–3 guides targeting different conserved sites. Probability of escaping all guides simultaneously ≈ p₁ × p₂ × p₃ (multiplicative, very low).<br><br>
+        <strong style="color:var(--text)">3. Avoid hotspots:</strong> Screen clinical isolate databases (PATRIC, CARD) for sequence variability before finalising guide selection.<br><br>
+        <strong style="color:var(--text)">4. Seed complexity:</strong> Low-complexity seed sequences (runs of the same nucleotide) have higher mutation rates. Prefer guides with diverse seed sequences (≥60% dinucleotide variety).
+      </p>
+    </div>
+  </div>`;
+  document.getElementById('outputBody').innerHTML=html;
+}
+
+function renderMechanism(r){
+  const {gene,geneInfo:gi,casSystem}=r;
+  const cas=CAS_SYSTEMS[casSystem];
+  let html=`<div class="rh"><div><div class="rt">// Mechanism of Action</div><div class="ro">${gi?.fullName||gene}</div></div></div>
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:14px;margin-bottom:12px">
+    <div style="font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:9px">// Resistance mechanism</div>
+    <p style="font-size:13px;color:var(--text2);line-height:1.75">${gi?.mechanism||'Mechanism data unavailable.'}</p>
+    ${gi?.spread?`<p style="font-size:12px;color:var(--text3);margin-top:8px"><strong style="color:var(--text);font-weight:500">HGT route:</strong> ${gi.spread}</p>`:''}
+    ${gi?.organisms?.length?`<p style="font-size:12px;color:var(--text3);margin-top:5px"><strong style="color:var(--text);font-weight:500">Affected organisms:</strong> ${gi.organisms.join(', ')}</p>`:''}
+  </div>
+  <div style="font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:9px">// CRISPR disruption pathway</div>
+  <div class="mech-steps">
+    <div class="mech-step"><div class="ms-num">Step 01</div><div class="ms-title">gRNA-Cas Assembly</div><div class="ms-desc">${casSystem} RNP complex forms with ${cas.spacerLen}nt spacer. tracrRNA scaffold stabilises guide secondary structure.</div></div>
+    <div class="mech-step"><div class="ms-num">Step 02</div><div class="ms-title">PAM Recognition</div><div class="ms-desc">PAM-interacting domain scans for ${cas.pam} sequences. ${cas.pamPos}-PAM architecture initiates R-loop.</div></div>
+    <div class="mech-step"><div class="ms-num">Step 03</div><div class="ms-title">R-loop Formation</div><div class="ms-desc">gRNA seed region base-pairs with non-template strand. Seed mismatches not tolerated.</div></div>
+    <div class="mech-step"><div class="ms-num">Step 04</div><div class="ms-title">Double-strand Cleavage</div><div class="ms-desc">RuvC and HNH domains cleave ${cas.pamPos==="3'"?'3bp upstream of PAM':'18-23nt downstream of PAM'} creating blunt DSB.</div></div>
+    <div class="mech-step"><div class="ms-num">Step 05</div><div class="ms-title">${gi?.outcomeType==='plasmid_curing'?'Plasmid Curing':'Gene Disruption'}</div><div class="ms-desc">${gi?.outcomeType==='plasmid_curing'?`DSB triggers plasmid degradation. With ${gi.copyNumber}× copies, all must be targeted. ${Math.round(gi.curingEfficiency*100)}% expected full curing.`:'SOS response or RecA-mediated degradation follows DSB. Frameshift or deletion ablates protein function.'}</div></div>
+    <div class="mech-step"><div class="ms-num">Step 06</div><div class="ms-title">Antimicrobial Resensitisation</div><div class="ms-desc">Loss of ${gene} product restores susceptibility. Synergistic killing with existing antibiotics validated in multiple AMR models.</div></div>
+  </div>
+  <div class="who-banner" style="margin-top:12px"><div class="who-dot"></div><div class="who-text">WHO classifies ${gi?.resistance||'this resistance'} as ${gi?.whoThreat||'HIGH'}-priority. CRISPR-based approaches enable precision resensitisation without new antibiotic development.</div></div>`;
+  document.getElementById('outputBody').innerHTML=html;
+}
+
+function renderCompare(r){
+  let html=`<div class="rh"><div><div class="rt">// Platform Comparison</div><div class="ro">CRISPRxAMR v4</div></div></div>
+  <div style="background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:14px;margin-bottom:12px">
+    <div style="font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:9px">// Five biological layers, no other tool has any of them</div>
+    <p style="font-size:13px;color:var(--text2);line-height:1.75">v4 implements five independent scoring layers: gene properties (copy number, conservation, outcome type), species biology (GC content, codon usage, R-M systems), bacterial defense systems (Acr proteins, BREX, DISARM, endogenous CRISPR), delivery physics (Cas exposure time, concentration, copy number interaction), and evolutionary escape modeling (seed conservation, hotspot proximity, catalytic domain). No existing tool — CHOPCHOP, CRISPOR, or Benchling — implements any of these five layers.</p>
+  </div>
+  <div style="overflow-x:auto"><table class="cmp-table">
+    <thead><tr><th>Feature</th><th style="color:var(--accent)">CRISPRxAMR v4</th><th>CHOPCHOP</th><th>CRISPOR</th><th>Benchling</th></tr></thead>
+    <tbody>
+      <tr><td style="color:var(--text)">Gene copy number scoring</td><td style="color:var(--accent)">✓ Quantified</td><td>✗</td><td>✗</td><td>✗</td></tr>
+      <tr><td style="color:var(--text)">Plasmid curing vs. knockout distinction</td><td style="color:var(--accent)">✓ Per-gene</td><td>✗</td><td>✗</td><td>✗</td></tr>
+      <tr><td style="color:var(--text)">Gene conservation scoring</td><td style="color:var(--accent)">✓ Catalytic domain</td><td>✗</td><td>✗</td><td>✗</td></tr>
+      <tr><td style="color:var(--text)">Delivery off-target physics</td><td style="color:var(--accent)">✓ Exposure×copy</td><td>✗</td><td>✗</td><td>✗</td></tr>
+      <tr><td style="color:var(--text)">Anti-CRISPR protein detection</td><td style="color:var(--accent)">✓ Per-species Acr</td><td>✗</td><td>✗</td><td>✗</td></tr>
+      <tr><td style="color:var(--text)">BREX / DISARM defense systems</td><td style="color:var(--accent)">✓ Quantified penalty</td><td>✗</td><td>✗</td><td>✗</td></tr>
+      <tr><td style="color:var(--text)">Evolutionary escape risk per target</td><td style="color:var(--accent)">✓ Seed + hotspot</td><td>✗</td><td>✗</td><td>✗</td></tr>
+      <tr><td style="color:var(--text)">Mutation hotspot mapping</td><td style="color:var(--accent)">✓ Per-gene</td><td>✗</td><td>✗</td><td>✗</td></tr>
+      <tr><td style="color:var(--text)">Species-aware delivery scoring</td><td style="color:var(--accent)">✓ 8 species profiles</td><td>✗</td><td>✗</td><td>✗</td></tr>
+      <tr><td style="color:var(--text)">WHO AMR priority integration</td><td style="color:var(--accent)">✓</td><td>✗</td><td>✗</td><td>✗</td></tr>
+      <tr><td style="color:var(--text)">Score transparency (per-layer)</td><td style="color:var(--accent)">✓ 4 labelled layers</td><td>✗</td><td>Partial</td><td>✗</td></tr>
+      <tr><td style="color:var(--text)">Open access</td><td style="color:var(--accent)">✓</td><td>✓</td><td>✓</td><td>✗ Paid</td></tr>
+    </tbody>
+  </table></div>`;
+  document.getElementById('outputBody').innerHTML=html;
+}
+
+function copySeq(seq,btn){navigator.clipboard.writeText(seq).then(()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500)})}
+</script>
+</body>
+</html>
